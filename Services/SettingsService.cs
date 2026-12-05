@@ -28,5 +28,13 @@ namespace Friends.Services
             get => DatabaseService.GetSetting("ReportPrinter", "");
             set => DatabaseService.SaveSetting("ReportPrinter", value);
         }
+
+        public static string AdminPassword
+        {
+            get => DatabaseService.GetSetting("AdminPassword", "1234");
+            set => DatabaseService.SaveSetting("AdminPassword", value);
+        }
+
+        public static bool IsAdminUnlocked { get; set; } = false;
     }
 }

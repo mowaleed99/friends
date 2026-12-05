@@ -31,6 +31,11 @@ namespace Friends
 
         private void NavigateTo(string page)
         {
+            if ((page == "Accounts" || page == "Capital" || page == "HR" || page == "Reports" || page == "Settings") && !SettingsService.IsAdminUnlocked)
+            {
+                if (!PromptAdminPassword()) return;
+            }
+
             MainContent.Content = page switch
             {
                 "Dashboard" => new DashboardView(),
@@ -53,6 +58,43 @@ namespace Friends
         private void BtnToggleLang_Click(object sender, RoutedEventArgs e)
         {
             LocalizationService.ToggleLanguage();
+        }
+
+        private static bool PromptAdminPassword()
+        {
+            var win = new Window
+            {
+                Title = "صلاحيات المدير (Admin)",
+                Width = 320,
+                Height = 165,
+                WindowStartupLocation = WindowStartupLocation.CenterScreen,
+                ResizeMode = ResizeMode.NoResize,
+                FlowDirection = FlowDirection.RightToLeft
+            };
+            var sp = new StackPanel { Margin = new Thickness(16) };
+            sp.Children.Add(new TextBlock { Text = "أدخل كلمة مرور المدير (الافتراضي: 1234):", Margin = new Thickness(0, 0, 0, 8) });
+            var pb = new PasswordBox { Padding = new Thickness(6), Margin = new Thickness(0, 0, 0, 12) };
+            var btn = new Button { Content = "دخول", Padding = new Thickness(12, 6, 12, 6), IsDefault = true };
+            bool ok = false;
+            btn.Click += (_, _) =>
+            {
+                if (pb.Password == SettingsService.AdminPassword)
+                {
+                    SettingsService.IsAdminUnlocked = true;
+                    ok = true;
+                    win.Close();
+                }
+                else
+                {
+                    MessageBox.Show("كلمة المرور غير صحيحة!", "Friends", MessageBoxButton.OK, MessageBoxImage.Error);
+                }
+            };
+            sp.Children.Add(pb);
+            sp.Children.Add(btn);
+            win.Content = sp;
+            pb.Focus();
+            win.ShowDialog();
+            return ok;
         }
 
         private void Window_PreviewKeyDown(object sender, KeyEventArgs e)
