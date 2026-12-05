@@ -13,7 +13,20 @@ namespace Friends.Views
             InitializeComponent();
             TxtDbPath.Text = DatabaseService.DatabasePath;
             ChkVat.IsChecked = SettingsService.IsVatEnabled;
+            TxtShopName.Text = SettingsService.ShopName;
+            TxtShopCR.Text = SettingsService.ShopCR;
+            TxtShopPhone.Text = SettingsService.ShopPhone;
+            TxtShopAddress.Text = SettingsService.ShopAddress;
             LoadPrinters();
+        }
+
+        private void BtnSaveShopInfo_Click(object sender, RoutedEventArgs e)
+        {
+            SettingsService.ShopName = TxtShopName.Text.Trim();
+            SettingsService.ShopCR = TxtShopCR.Text.Trim();
+            SettingsService.ShopPhone = TxtShopPhone.Text.Trim();
+            SettingsService.ShopAddress = TxtShopAddress.Text.Trim();
+            MessageBox.Show("تم حفظ بيانات المحل بنجاح!", "Friends", MessageBoxButton.OK, MessageBoxImage.Information);
         }
 
         private void LoadPrinters()

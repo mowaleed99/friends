@@ -31,6 +31,11 @@ namespace Friends.Views
                 : _allItems.Where(i => i.Name.ToLowerInvariant().Contains(q) || i.Category.ToLowerInvariant().Contains(q)).ToList();
         }
 
+        private void BtnGenBarcode_Click(object sender, RoutedEventArgs e)
+        {
+            TxtBarcode.Text = DateTime.Now.ToString("yyMMddHHmmss");
+        }
+
         private void BtnAddItem_Click(object sender, RoutedEventArgs e)
         {
             if (string.IsNullOrWhiteSpace(TxtName.Text) ||
@@ -135,6 +140,20 @@ namespace Friends.Views
                 DatabaseService.DeleteById("Items", item.Id);
                 LoadData();
             }
+        }
+
+        private void BtnStocktake_Click(object sender, RoutedEventArgs e)
+        {
+            decimal totalQty = _allItems.Sum(i => i.Qty);
+            decimal totalCost = _allItems.Sum(i => i.Qty * i.BuyPrice);
+            decimal totalSell = _allItems.Sum(i => i.Qty * i.Price);
+            MessageBox.Show(
+                $"ملخص جرد المخزن:\n\n" +
+                $"عدد الأصناف: {_allItems.Count}\n" +
+                $"إجمالي القطع: {totalQty:N0}\n" +
+                $"إجمالي التكلفة (شراء): {totalCost:N3} {SettingsService.Currency}\n" +
+                $"إجمالي القيمة (بيع): {totalSell:N3} {SettingsService.Currency}",
+                "جرد المخزن — Friends", MessageBoxButton.OK, MessageBoxImage.Information);
         }
     }
 }

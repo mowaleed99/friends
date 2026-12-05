@@ -5,6 +5,34 @@
         <StackPanel>
             <TextBlock Text="{DynamicResource SettingsTitle}" FontSize="22" FontWeight="Bold" Foreground="{StaticResource TextPrimary}" Margin="0,0,0,16"/>
 
+            <!-- Shop Info -->
+            <Border Background="{StaticResource BgCard}" CornerRadius="10" Padding="18" Margin="0,0,0,14" BorderBrush="{StaticResource BorderLight}" BorderThickness="1">
+                <StackPanel>
+                    <TextBlock Text="بيانات المحل (تظهر في الفاتورة وعرض الأسعار)" FontSize="15" FontWeight="Bold" Foreground="{StaticResource TextPrimary}" Margin="0,0,0,12"/>
+                    <WrapPanel Orientation="Horizontal">
+                        <StackPanel Margin="0,0,12,8">
+                            <TextBlock Text="اسم المحل" FontSize="12" Foreground="{StaticResource TextSecondary}" Margin="0,0,0,4"/>
+                            <TextBox x:Name="TxtShopName" Width="220"/>
+                        </StackPanel>
+                        <StackPanel Margin="0,0,12,8">
+                            <TextBlock Text="السجل التجاري (CR)" FontSize="12" Foreground="{StaticResource TextSecondary}" Margin="0,0,0,4"/>
+                            <TextBox x:Name="TxtShopCR" Width="130"/>
+                        </StackPanel>
+                        <StackPanel Margin="0,0,12,8">
+                            <TextBlock Text="رقم التليفون" FontSize="12" Foreground="{StaticResource TextSecondary}" Margin="0,0,0,4"/>
+                            <TextBox x:Name="TxtShopPhone" Width="170"/>
+                        </StackPanel>
+                        <StackPanel Margin="0,0,12,8">
+                            <TextBlock Text="العنوان" FontSize="12" Foreground="{StaticResource TextSecondary}" Margin="0,0,0,4"/>
+                            <TextBox x:Name="TxtShopAddress" Width="250"/>
+                        </StackPanel>
+                        <StackPanel Margin="0,0,0,8" VerticalAlignment="Bottom">
+                            <Button Content="حفظ البيانات" Style="{StaticResource PrimaryButtonStyle}" Padding="16,8" Click="BtnSaveShopInfo_Click"/>
+                        </StackPanel>
+                    </WrapPanel>
+                </StackPanel>
+            </Border>
+
             <!-- VAT & Currency -->
             <Border Background="{StaticResource BgCard}" CornerRadius="10" Padding="18" Margin="0,0,0,14" BorderBrush="{StaticResource BorderLight}" BorderThickness="1">
                 <StackPanel>

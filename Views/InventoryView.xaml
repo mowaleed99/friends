@@ -15,6 +15,13 @@
                     <TextBox x:Name="TxtName" Width="180" Padding="8,6"/>
                 </StackPanel>
                 <StackPanel Margin="0,0,12,6">
+                    <TextBlock Text="الباركود" FontSize="12" Foreground="{StaticResource TextSecondary}" Margin="0,0,0,4"/>
+                    <StackPanel Orientation="Horizontal">
+                        <TextBox x:Name="TxtBarcode" Width="115" Padding="8,6" Margin="0,0,4,0"/>
+                        <Button Content="تلقائي" Background="#64748B" Style="{StaticResource PrimaryButtonStyle}" Padding="8,6" Click="BtnGenBarcode_Click"/>
+                    </StackPanel>
+                </StackPanel>
+                <StackPanel Margin="0,0,12,6">
                     <TextBlock Text="التصنيف" FontSize="12" Foreground="{StaticResource TextSecondary}" Margin="0,0,0,4"/>
                     <TextBox x:Name="TxtCat" Width="110" Padding="8,6" Text="كمبيوتر"/>
                 </StackPanel>
@@ -40,8 +47,11 @@
                 <StackPanel Margin="0,0,10,6" VerticalAlignment="Bottom">
                     <Button Content="تحميل نموذج Excel" Background="#0EA5E9" Style="{StaticResource PrimaryButtonStyle}" Padding="12,8" Click="BtnDownloadTemplate_Click"/>
                 </StackPanel>
-                <StackPanel Margin="0,0,0,6" VerticalAlignment="Bottom">
+                <StackPanel Margin="0,0,10,6" VerticalAlignment="Bottom">
                     <Button Content="استيراد من Excel" Background="{StaticResource AccentGreen}" Style="{StaticResource PrimaryButtonStyle}" Padding="12,8" Click="BtnImportExcel_Click"/>
+                </StackPanel>
+                <StackPanel Margin="0,0,0,6" VerticalAlignment="Bottom">
+                    <Button Content="جرد المخزن" Background="#8B5CF6" Style="{StaticResource PrimaryButtonStyle}" Padding="12,8" Click="BtnStocktake_Click"/>
                 </StackPanel>
             </WrapPanel>
         </Border>

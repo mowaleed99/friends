@@ -17,9 +17,10 @@
         <Border Grid.Column="0" Background="{StaticResource BgSidebar}">
             <DockPanel LastChildFill="True">
                 <!-- Brand Header -->
-                <StackPanel DockPanel.Dock="Top" Margin="18,22,18,20">
-                    <TextBlock Text="FRIENDS" Foreground="White" FontSize="22" FontWeight="Bold"/>
-                    <TextBlock x:Name="TxtDbStatus" Text="{DynamicResource StatusDemo}" Foreground="#94A3B8" FontSize="12" Margin="0,4,0,0"/>
+                <StackPanel DockPanel.Dock="Top" Margin="18,18,18,16">
+                    <Image Source="/Assets/logo.jpeg" Height="56" Margin="0,0,0,8" Stretch="Uniform"/>
+                    <TextBlock Text="FRIENDS" Foreground="White" FontSize="20" FontWeight="Bold" HorizontalAlignment="Center"/>
+                    <TextBlock x:Name="TxtDbStatus" Text="{DynamicResource StatusDemo}" Foreground="#94A3B8" FontSize="12" Margin="0,2,0,0" HorizontalAlignment="Center"/>
                 </StackPanel>
 
                 <!-- Bottom Language Toggle -->

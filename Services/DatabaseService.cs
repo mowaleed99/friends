@@ -23,6 +23,18 @@ namespace Friends.Services
             var dir = Path.GetDirectoryName(DatabasePath);
             if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
 
+            if (File.Exists(DatabasePath))
+            {
+                try
+                {
+                    var backupDir = Path.Combine(dir!, "Backups");
+                    Directory.CreateDirectory(backupDir);
+                    var backupFile = Path.Combine(backupDir, $"Friends_{DateTime.Today:yyyyMMdd}.db");
+                    if (!File.Exists(backupFile)) File.Copy(DatabasePath, backupFile, false);
+                }
+                catch { }
+            }
+
             using var conn = new SqliteConnection(ConnectionString);
             conn.Open();
 
@@ -122,6 +134,12 @@ namespace Friends.Services
                 alter.ExecuteNonQuery();
             }
             catch { }
+            try
+            {
+                using var alter2 = new SqliteCommand("ALTER TABLE Items ADD COLUMN Barcode TEXT NOT NULL DEFAULT '';", conn);
+                alter2.ExecuteNonQuery();
+            }
+            catch { }
         }
 
         public static bool TestConnection(out string message)
@@ -181,6 +199,12 @@ namespace Friends.Services
                 alter.ExecuteNonQuery();
             }
             catch { }
+            try
+            {
+                using var alter2 = new SqliteCommand("ALTER TABLE Items ADD COLUMN Barcode TEXT NOT NULL DEFAULT '';", conn);
+                alter2.ExecuteNonQuery();
+            }
+            catch { }
         }
 
         public static List<InvoiceRecord> GetRecentInvoices()
@@ -224,6 +248,12 @@ namespace Friends.Services
                 alter.ExecuteNonQuery();
             }
             catch { }
+            try
+            {
+                using var alter2 = new SqliteCommand("ALTER TABLE Items ADD COLUMN Barcode TEXT NOT NULL DEFAULT '';", conn);
+                alter2.ExecuteNonQuery();
+            }
+            catch { }
         }
 
         public static List<CapitalEntry> GetCapitalEntries()
@@ -263,6 +293,12 @@ namespace Friends.Services
             {
                 using var alter = new SqliteCommand("ALTER TABLE Items ADD COLUMN WholesalePrice REAL NOT NULL DEFAULT 0;", conn);
                 alter.ExecuteNonQuery();
+            }
+            catch { }
+            try
+            {
+                using var alter2 = new SqliteCommand("ALTER TABLE Items ADD COLUMN Barcode TEXT NOT NULL DEFAULT '';", conn);
+                alter2.ExecuteNonQuery();
             }
             catch { }
         }
@@ -306,6 +342,12 @@ namespace Friends.Services
                 alter.ExecuteNonQuery();
             }
             catch { }
+            try
+            {
+                using var alter2 = new SqliteCommand("ALTER TABLE Items ADD COLUMN Barcode TEXT NOT NULL DEFAULT '';", conn);
+                alter2.ExecuteNonQuery();
+            }
+            catch { }
         }
 
         public static List<ExpenseEntry> GetExpenses()
@@ -345,6 +387,12 @@ namespace Friends.Services
             {
                 using var alter = new SqliteCommand("ALTER TABLE Items ADD COLUMN WholesalePrice REAL NOT NULL DEFAULT 0;", conn);
                 alter.ExecuteNonQuery();
+            }
+            catch { }
+            try
+            {
+                using var alter2 = new SqliteCommand("ALTER TABLE Items ADD COLUMN Barcode TEXT NOT NULL DEFAULT '';", conn);
+                alter2.ExecuteNonQuery();
             }
             catch { }
         }
@@ -415,6 +463,12 @@ namespace Friends.Services
                 alter.ExecuteNonQuery();
             }
             catch { }
+            try
+            {
+                using var alter2 = new SqliteCommand("ALTER TABLE Items ADD COLUMN Barcode TEXT NOT NULL DEFAULT '';", conn);
+                alter2.ExecuteNonQuery();
+            }
+            catch { }
         }
 
         public static void DeductItemQty(int itemId, decimal qty)
@@ -432,6 +486,12 @@ namespace Friends.Services
                 alter.ExecuteNonQuery();
             }
             catch { }
+            try
+            {
+                using var alter2 = new SqliteCommand("ALTER TABLE Items ADD COLUMN Barcode TEXT NOT NULL DEFAULT '';", conn);
+                alter2.ExecuteNonQuery();
+            }
+            catch { }
         }
 
         public static void AddItemQty(int itemId, decimal qty)
@@ -447,6 +507,12 @@ namespace Friends.Services
             {
                 using var alter = new SqliteCommand("ALTER TABLE Items ADD COLUMN WholesalePrice REAL NOT NULL DEFAULT 0;", conn);
                 alter.ExecuteNonQuery();
+            }
+            catch { }
+            try
+            {
+                using var alter2 = new SqliteCommand("ALTER TABLE Items ADD COLUMN Barcode TEXT NOT NULL DEFAULT '';", conn);
+                alter2.ExecuteNonQuery();
             }
             catch { }
         }
@@ -496,6 +562,12 @@ namespace Friends.Services
                 alter.ExecuteNonQuery();
             }
             catch { }
+            try
+            {
+                using var alter2 = new SqliteCommand("ALTER TABLE Items ADD COLUMN Barcode TEXT NOT NULL DEFAULT '';", conn);
+                alter2.ExecuteNonQuery();
+            }
+            catch { }
         }
 
         public static List<Partner> GetPartners()
@@ -535,6 +607,12 @@ namespace Friends.Services
                 alter.ExecuteNonQuery();
             }
             catch { }
+            try
+            {
+                using var alter2 = new SqliteCommand("ALTER TABLE Items ADD COLUMN Barcode TEXT NOT NULL DEFAULT '';", conn);
+                alter2.ExecuteNonQuery();
+            }
+            catch { }
         }
 
         public static List<Customer> GetCustomers()
@@ -572,6 +650,12 @@ namespace Friends.Services
             {
                 using var alter = new SqliteCommand("ALTER TABLE Items ADD COLUMN WholesalePrice REAL NOT NULL DEFAULT 0;", conn);
                 alter.ExecuteNonQuery();
+            }
+            catch { }
+            try
+            {
+                using var alter2 = new SqliteCommand("ALTER TABLE Items ADD COLUMN Barcode TEXT NOT NULL DEFAULT '';", conn);
+                alter2.ExecuteNonQuery();
             }
             catch { }
         }
@@ -617,6 +701,12 @@ namespace Friends.Services
                 alter.ExecuteNonQuery();
             }
             catch { }
+            try
+            {
+                using var alter2 = new SqliteCommand("ALTER TABLE Items ADD COLUMN Barcode TEXT NOT NULL DEFAULT '';", conn);
+                alter2.ExecuteNonQuery();
+            }
+            catch { }
         }
 
         public static List<ContractRecord> GetContracts()
@@ -658,6 +748,12 @@ namespace Friends.Services
             {
                 using var alter = new SqliteCommand("ALTER TABLE Items ADD COLUMN WholesalePrice REAL NOT NULL DEFAULT 0;", conn);
                 alter.ExecuteNonQuery();
+            }
+            catch { }
+            try
+            {
+                using var alter2 = new SqliteCommand("ALTER TABLE Items ADD COLUMN Barcode TEXT NOT NULL DEFAULT '';", conn);
+                alter2.ExecuteNonQuery();
             }
             catch { }
         }

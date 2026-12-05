@@ -26,8 +26,14 @@
                     <TextBlock Text="الرصيد الافتتاحي (ر.ع.)" FontSize="12" Foreground="{StaticResource TextSecondary}" Margin="0,0,0,4"/>
                     <TextBox x:Name="TxtBalance" Width="110" Padding="8,6" Text="0"/>
                 </StackPanel>
-                <StackPanel Margin="0,0,0,4" VerticalAlignment="Bottom">
+                <StackPanel Margin="0,0,10,4" VerticalAlignment="Bottom">
                     <Button Content="إضافة مورد" Style="{StaticResource PrimaryButtonStyle}" Padding="16,8" Click="BtnAdd_Click"/>
+                </StackPanel>
+                <StackPanel Margin="0,0,10,4" VerticalAlignment="Bottom">
+                    <Button Content="نموذج Excel" Background="#0EA5E9" Style="{StaticResource PrimaryButtonStyle}" Padding="12,8" Click="BtnDownloadTemplate_Click"/>
+                </StackPanel>
+                <StackPanel Margin="0,0,0,4" VerticalAlignment="Bottom">
+                    <Button Content="استيراد Excel" Background="{StaticResource AccentGreen}" Style="{StaticResource PrimaryButtonStyle}" Padding="12,8" Click="BtnImportExcel_Click"/>
                 </StackPanel>
             </WrapPanel>
         </Border>
@@ -47,8 +53,11 @@
                     <TextBlock Text="الكمية المشتراة" FontSize="12" Foreground="{StaticResource TextSecondary}" Margin="0,0,0,4"/>
                     <TextBox x:Name="TxtBuyQty" Width="80" Padding="8,6" Text="1"/>
                 </StackPanel>
-                <StackPanel Margin="0,0,0,4" VerticalAlignment="Bottom">
+                <StackPanel Margin="0,0,10,4" VerticalAlignment="Bottom">
                     <Button Content="تزويد المخزن" Background="{StaticResource AccentGreen}" Style="{StaticResource PrimaryButtonStyle}" Padding="16,8" Click="BtnPurchase_Click"/>
+                </StackPanel>
+                <StackPanel Margin="0,0,0,4" VerticalAlignment="Bottom">
+                    <Button Content="مرتجع للمورد" Background="#EF4444" Style="{StaticResource PrimaryButtonStyle}" Padding="14,8" Click="BtnReturnPurchase_Click"/>
                 </StackPanel>
             </WrapPanel>
         </Border>

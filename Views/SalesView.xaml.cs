@@ -30,10 +30,42 @@ namespace Friends.Views
         private void UpdateTotalDisplay()
         {
             decimal sub = _cart.Sum(l => l.LineTotal);
-            decimal vat = sub * SettingsService.VatRate;
-            decimal grand = sub + vat;
+            decimal discount = decimal.TryParse(TxtDiscount?.Text, out decimal d) ? d : 0;
+            decimal afterDiscount = Math.Max(0, sub - discount);
+            decimal vat = afterDiscount * SettingsService.VatRate;
+            decimal grand = afterDiscount + vat;
             TxtVatInfo.Text = SettingsService.IsVatEnabled ? "الإجمالي شامل 5% ضريبة:" : "الإجمالي (بدون ضريبة):";
             TxtCartTotal.Text = $"{grand:N3} {SettingsService.Currency}";
+        }
+
+        private void TxtDiscount_TextChanged(object sender, TextChangedEventArgs e) => UpdateTotalDisplay();
+
+        private void TxtScanBarcode_KeyDown(object sender, System.Windows.Input.KeyEventArgs e)
+        {
+            if (e.Key != System.Windows.Input.Key.Enter) return;
+            var code = TxtScanBarcode.Text.Trim();
+            if (string.IsNullOrEmpty(code)) return;
+
+            var items = DatabaseService.GetInventoryItems();
+            var match = items.FirstOrDefault(i => i.Barcode == code || i.Id.ToString() == code);
+            if (match != null)
+            {
+                bool isWholesale = CmbPriceTier.SelectedIndex == 1 && match.WholesalePrice > 0;
+                _cart.Add(new InvoiceLine
+                {
+                    ItemId = match.Id,
+                    ItemName = match.Name,
+                    Qty = 1,
+                    BuyPrice = match.BuyPrice,
+                    SellPrice = isWholesale ? match.WholesalePrice : match.Price
+                });
+                UpdateTotalDisplay();
+                TxtScanBarcode.Clear();
+            }
+            else
+            {
+                MessageBox.Show("لم يتم العثور على صنف بهذا الباركود.", "Friends", MessageBoxButton.OK, MessageBoxImage.Warning);
+            }
         }
 
         private void BtnAddLine_Click(object sender, RoutedEventArgs e)
@@ -68,7 +100,9 @@ namespace Friends.Views
             }
 
             decimal sub = _cart.Sum(l => l.LineTotal);
-            decimal grand = sub + (sub * SettingsService.VatRate);
+            decimal discount = decimal.TryParse(TxtDiscount?.Text, out decimal d) ? d : 0;
+            decimal afterDiscount = Math.Max(0, sub - discount);
+            decimal grand = afterDiscount + (afterDiscount * SettingsService.VatRate);
             var payType = (CmbPayType.SelectedItem as ComboBoxItem)?.Content?.ToString() ?? "نقدي";
 
             DatabaseService.AddInvoice(new InvoiceRecord
@@ -86,18 +120,42 @@ namespace Friends.Views
             }
 
             _cart.Clear();
+            TxtDiscount.Text = "0";
             UpdateTotalDisplay();
             LoadData();
             MessageBox.Show("تم حفظ الفاتورة وخصم الكميات من المخزن بنجاح!", "Friends", MessageBoxButton.OK, MessageBoxImage.Information);
         }
 
+        private void BtnReturnInvoice_Click(object sender, RoutedEventArgs e)
+        {
+            if (_cart.Count == 0)
+            {
+                MessageBox.Show("أضف الأصناف المرتجعة أولاً.", "Friends", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
+            foreach (var line in _cart) DatabaseService.AddItemQty(line.ItemId, line.Qty);
+            DatabaseService.AddInvoice(new InvoiceRecord
+            {
+                CustomerName = string.IsNullOrWhiteSpace(TxtCustomer.Text) ? "مرتجع مبيعات" : TxtCustomer.Text.Trim(),
+                Date = DateTime.Today,
+                Type = "مرتجع",
+                Total = -_cart.Sum(l => l.LineTotal),
+                Profit = -_cart.Sum(l => l.LineProfit)
+            });
+            _cart.Clear();
+            UpdateTotalDisplay();
+            LoadData();
+            MessageBox.Show("تم تسجيل مرتجع المبيعات وإرجاع الكميات للمخزن!", "Friends", MessageBoxButton.OK, MessageBoxImage.Information);
+        }
+
         private void BtnPrint_Click(object sender, RoutedEventArgs e)
         {
-            var dlg = new PrintDialog();
-            if (dlg.ShowDialog() == true)
+            if (_cart.Count == 0)
             {
-                dlg.PrintVisual(GridCart, "Friends Invoice");
+                MessageBox.Show("أضف أصنافاً أولاً لطباعة الفاتورة.", "Friends", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
             }
+            PrintA4Document("فاتورة مبيعات | SALES INVOICE");
         }
 
         private void BtnQuotation_Click(object sender, RoutedEventArgs e)
@@ -107,22 +165,27 @@ namespace Friends.Views
                 MessageBox.Show("أضف أصنافاً أولاً لعمل عرض أسعار.", "Friends", MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
+            PrintA4Document("عرض سعر | QUOTATION");
+        }
 
+        private void PrintA4Document(string docTitle)
+        {
             var dlg = new PrintDialog();
             if (dlg.ShowDialog() != true) return;
 
             var doc = new System.Windows.Documents.FlowDocument
             {
+                PageWidth = 793,
                 PagePadding = new Thickness(40),
                 FontFamily = new System.Windows.Media.FontFamily("Segoe UI"),
                 FlowDirection = FlowDirection.RightToLeft
             };
 
-            doc.Blocks.Add(new System.Windows.Documents.Paragraph(new System.Windows.Documents.Run("الأصدقاء للكمبيوتر — FRIENDS COMPUTER"))
+            doc.Blocks.Add(new System.Windows.Documents.Paragraph(new System.Windows.Documents.Run(SettingsService.ShopName))
             { FontSize = 20, FontWeight = FontWeights.Bold, TextAlignment = TextAlignment.Center });
-            doc.Blocks.Add(new System.Windows.Documents.Paragraph(new System.Windows.Documents.Run("CR: 1667759 | TEL: 92006071 | Mobile: 75149686\nSalalah - Alquf Street, Sultanate of Oman"))
+            doc.Blocks.Add(new System.Windows.Documents.Paragraph(new System.Windows.Documents.Run($"CR: {SettingsService.ShopCR}  |  TEL: {SettingsService.ShopPhone}\n{SettingsService.ShopAddress}"))
             { FontSize = 11, TextAlignment = TextAlignment.Center });
-            doc.Blocks.Add(new System.Windows.Documents.Paragraph(new System.Windows.Documents.Run($"عرض سعر | QUOTATION\nالعميل / Customer: {TxtCustomer.Text}   |   التاريخ / Date: {DateTime.Today:yyyy-MM-dd}"))
+            doc.Blocks.Add(new System.Windows.Documents.Paragraph(new System.Windows.Documents.Run($"{docTitle}\nالعميل / Customer: {TxtCustomer.Text}   |   التاريخ / Date: {DateTime.Today:yyyy-MM-dd}"))
             { FontSize = 13, FontWeight = FontWeights.SemiBold, TextAlignment = TextAlignment.Center, Margin = new Thickness(0, 10, 0, 12) });
 
             var table = new System.Windows.Documents.Table { CellSpacing = 0 };
@@ -145,14 +208,29 @@ namespace Friends.Views
             doc.Blocks.Add(table);
 
             decimal sub = _cart.Sum(l => l.LineTotal);
-            decimal vat = sub * SettingsService.VatRate;
-            decimal grand = sub + vat;
-            doc.Blocks.Add(new System.Windows.Documents.Paragraph(new System.Windows.Documents.Run($"\nSubtotal: {sub:N3} OMR\nVAT (5%): {vat:N3} OMR\nGrand Total: {grand:N3} OMR"))
+            decimal discount = decimal.TryParse(TxtDiscount?.Text, out decimal d) ? d : 0;
+            decimal afterDiscount = Math.Max(0, sub - discount);
+            decimal vat = afterDiscount * SettingsService.VatRate;
+            decimal grand = afterDiscount + vat;
+            doc.Blocks.Add(new System.Windows.Documents.Paragraph(new System.Windows.Documents.Run($"\nSubtotal: {sub:N3} OMR\nDiscount: {discount:N3} OMR\nVAT (5%): {vat:N3} OMR\nGrand Total: {grand:N3} OMR"))
             { FontSize = 13, FontWeight = FontWeights.Bold });
             doc.Blocks.Add(new System.Windows.Documents.Paragraph(new System.Windows.Documents.Run("\nPrepared By: ____________     Customer Approval: ____________     Company Stamp: ____________"))
             { FontSize = 11, Margin = new Thickness(0, 20, 0, 0) });
 
-            dlg.PrintDocument(((System.Windows.Documents.IDocumentPaginatorSource)doc).DocumentPaginator, $"Friends Quotation - {TxtCustomer.Text}");
+            dlg.PrintDocument(((System.Windows.Documents.IDocumentPaginatorSource)doc).DocumentPaginator, $"{docTitle} - {TxtCustomer.Text}");
+        }
+
+        private void BtnExportExcel_Click(object sender, RoutedEventArgs e)
+        {
+            var dlg = new Microsoft.Win32.SaveFileDialog { FileName = $"Friends_Invoices_{DateTime.Today:yyyyMMdd}.csv", Filter = "Excel CSV (*.csv)|*.csv" };
+            if (dlg.ShowDialog() != true) return;
+            var sb = new System.Text.StringBuilder("sep=,\r\nId,Customer,Date,Type,Total,Profit\r\n");
+            foreach (var inv in DatabaseService.GetRecentInvoices())
+            {
+                sb.AppendLine($"{inv.Id},{inv.CustomerName},{inv.Date:yyyy-MM-dd},{inv.Type},{inv.Total:F3},{inv.Profit:F3}");
+            }
+            System.IO.File.WriteAllText(dlg.FileName, sb.ToString(), new System.Text.UTF8Encoding(true));
+            MessageBox.Show("تم تصدير سجل الفواتير إلى Excel بنجاح!", "Friends", MessageBoxButton.OK, MessageBoxImage.Information);
         }
     }
 }

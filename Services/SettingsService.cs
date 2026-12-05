@@ -35,6 +35,30 @@ namespace Friends.Services
             set => DatabaseService.SaveSetting("AdminPassword", value);
         }
 
+        public static string ShopName
+        {
+            get => DatabaseService.GetSetting("ShopName", "الأصدقاء للكمبيوتر — FRIENDS COMPUTER");
+            set => DatabaseService.SaveSetting("ShopName", value);
+        }
+
+        public static string ShopCR
+        {
+            get => DatabaseService.GetSetting("ShopCR", "1667759");
+            set => DatabaseService.SaveSetting("ShopCR", value);
+        }
+
+        public static string ShopPhone
+        {
+            get => DatabaseService.GetSetting("ShopPhone", "92006071 / 75149686");
+            set => DatabaseService.SaveSetting("ShopPhone", value);
+        }
+
+        public static string ShopAddress
+        {
+            get => DatabaseService.GetSetting("ShopAddress", "Salalah - Alquf Street, Sultanate of Oman");
+            set => DatabaseService.SaveSetting("ShopAddress", value);
+        }
+
         public static bool IsAdminUnlocked { get; set; } = false;
     }
 }

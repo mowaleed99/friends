@@ -9,9 +9,25 @@ namespace Friends.Views
         public ReportsView()
         {
             InitializeComponent();
-            var invoices = DatabaseService.GetRecentInvoices();
-            var repairs = DatabaseService.GetRepairs();
-            var expenses = DatabaseService.GetExpenses();
+            TxtYear.Text = System.DateTime.Today.Year.ToString();
+            LoadReport();
+        }
+
+        private void Filter_Changed(object sender, SelectionChangedEventArgs e)
+        {
+            if (IsLoaded) LoadReport();
+        }
+
+        private void BtnFilter_Click(object sender, System.Windows.RoutedEventArgs e) => LoadReport();
+
+        private void LoadReport()
+        {
+            int month = CmbMonth.SelectedIndex;
+            int.TryParse(TxtYear.Text, out int year);
+
+            var invoices = DatabaseService.GetRecentInvoices().Where(i => (year == 0 || i.Date.Year == year) && (month <= 0 || i.Date.Month == month)).ToList();
+            var repairs = DatabaseService.GetRepairs().Where(r => (year == 0 || r.Date.Year == year) && (month <= 0 || r.Date.Month == month)).ToList();
+            var expenses = DatabaseService.GetExpenses().Where(x => (year == 0 || x.Date.Year == year) && (month <= 0 || x.Date.Month == month)).ToList();
             var assets = DatabaseService.GetFixedAssets();
             var partners = DatabaseService.GetPartners();
 

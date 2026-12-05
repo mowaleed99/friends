@@ -16,6 +16,7 @@ namespace Friends.Models
     {
         public int Id { get; set; }
         public string Name { get; set; } = string.Empty;
+        public string Barcode { get; set; } = string.Empty;
         public string Category { get; set; } = string.Empty;
         public decimal BuyPrice { get; set; }
         public decimal Price { get; set; }
