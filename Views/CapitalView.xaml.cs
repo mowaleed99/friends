@@ -23,7 +23,8 @@ namespace Friends.Views
 
         private void TxtPartnersCount_TextChanged(object sender, TextChangedEventArgs e)
         {
-            if (TxtPartnerShare != null && decimal.TryParse(TxtPartnersCount.Text, out decimal count) && count > 0)
+            if (!IsLoaded || TxtPartnerShare == null) return;
+            if (decimal.TryParse(TxtPartnersCount.Text, out decimal count) && count > 0)
             {
                 TxtPartnerShare.Text = (100m / count).ToString("0.###");
             }

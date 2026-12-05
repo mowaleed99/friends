@@ -19,6 +19,10 @@
                     <TextBox x:Name="TxtCustomer" Width="150" Padding="8,6" Text="عميل نقدي"/>
                 </StackPanel>
                 <StackPanel Margin="0,0,12,6">
+                    <TextBlock Text="تاريخ الفاتورة" FontSize="12" Foreground="{StaticResource TextSecondary}" Margin="0,0,0,4"/>
+                    <DatePicker x:Name="DpInvoiceDate" Width="120" Padding="4,4"/>
+                </StackPanel>
+                <StackPanel Margin="0,0,12,6">
                     <TextBlock Text="باركود (Enter)" FontSize="12" Foreground="{StaticResource TextSecondary}" Margin="0,0,0,4"/>
                     <TextBox x:Name="TxtScanBarcode" Width="125" Padding="8,6" KeyDown="TxtScanBarcode_KeyDown"/>
                 </StackPanel>

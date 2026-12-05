@@ -1,13 +1,16 @@
-﻿using System.Configuration;
-using System.Data;
-using System.Windows;
+﻿using System.Windows;
 
-namespace Friends;
-
-/// <summary>
-/// Interaction logic for App.xaml
-/// </summary>
-public partial class App : Application
+namespace Friends
 {
+    public partial class App : Application
+    {
+        public App()
+        {
+            DispatcherUnhandledException += (s, e) =>
+            {
+                MessageBox.Show($"حدث خطأ:\n{e.Exception.Message}\n\n{e.Exception.InnerException?.Message}", "Friends Error", MessageBoxButton.OK, MessageBoxImage.Error);
+                e.Handled = true;
+            };
+        }
+    }
 }
-

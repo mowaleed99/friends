@@ -15,6 +15,7 @@ namespace Friends.Views
         public SalesView()
         {
             InitializeComponent();
+            DpInvoiceDate.SelectedDate = DateTime.Today;
             GridCart.ItemsSource = _cart;
             LoadData();
             UpdateTotalDisplay();
@@ -29,6 +30,7 @@ namespace Friends.Views
 
         private void UpdateTotalDisplay()
         {
+            if (TxtVatInfo == null || TxtCartTotal == null) return;
             decimal sub = _cart.Sum(l => l.LineTotal);
             decimal discount = decimal.TryParse(TxtDiscount?.Text, out decimal d) ? d : 0;
             decimal afterDiscount = Math.Max(0, sub - discount);
@@ -38,7 +40,10 @@ namespace Friends.Views
             TxtCartTotal.Text = $"{grand:N3} {SettingsService.Currency}";
         }
 
-        private void TxtDiscount_TextChanged(object sender, TextChangedEventArgs e) => UpdateTotalDisplay();
+        private void TxtDiscount_TextChanged(object sender, TextChangedEventArgs e)
+        {
+            if (IsLoaded) UpdateTotalDisplay();
+        }
 
         private void TxtScanBarcode_KeyDown(object sender, System.Windows.Input.KeyEventArgs e)
         {
@@ -108,7 +113,7 @@ namespace Friends.Views
             DatabaseService.AddInvoice(new InvoiceRecord
             {
                 CustomerName = string.IsNullOrWhiteSpace(TxtCustomer.Text) ? "عميل نقدي" : TxtCustomer.Text.Trim(),
-                Date = DateTime.Today,
+                Date = DpInvoiceDate.SelectedDate ?? DateTime.Today,
                 Type = payType,
                 Total = grand,
                 Profit = _cart.Sum(l => l.LineProfit)

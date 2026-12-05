@@ -53,6 +53,7 @@ namespace Friends.Views
 
         private void Printer_Changed(object sender, SelectionChangedEventArgs e)
         {
+            if (!IsLoaded) return;
             SettingsService.ReceiptPrinter = CmbReceiptPrinter.SelectedItem?.ToString() ?? string.Empty;
             SettingsService.BarcodePrinter = CmbBarcodePrinter.SelectedItem?.ToString() ?? string.Empty;
             SettingsService.ReportPrinter = CmbReportPrinter.SelectedItem?.ToString() ?? string.Empty;
@@ -60,6 +61,7 @@ namespace Friends.Views
 
         private void ChkVat_Changed(object sender, RoutedEventArgs e)
         {
+            if (!IsLoaded) return;
             SettingsService.IsVatEnabled = ChkVat.IsChecked == true;
         }
 

@@ -25,6 +25,7 @@ namespace Friends.Views
 
         private void TxtSearch_TextChanged(object sender, TextChangedEventArgs e)
         {
+            if (!IsLoaded || GridInventory == null) return;
             var q = TxtSearch.Text.Trim().ToLowerInvariant();
             GridInventory.ItemsSource = string.IsNullOrEmpty(q)
                 ? _allItems
