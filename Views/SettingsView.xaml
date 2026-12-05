@@ -63,6 +63,17 @@
                 </StackPanel>
             </Border>
 
+            <!-- Admin Password -->
+            <Border Background="{StaticResource BgCard}" CornerRadius="10" Padding="18" Margin="0,0,0,14" BorderBrush="{StaticResource BorderLight}" BorderThickness="1">
+                <StackPanel>
+                    <TextBlock Text="أمان النظام (كلمة مرور المدير Admin)" FontSize="15" FontWeight="Bold" Foreground="{StaticResource TextPrimary}" Margin="0,0,0,10"/>
+                    <StackPanel Orientation="Horizontal">
+                        <PasswordBox x:Name="TxtNewAdminPass" Width="180" Padding="8,6" Margin="0,0,10,0"/>
+                        <Button Content="تغيير كلمة المرور" Style="{StaticResource PrimaryButtonStyle}" Padding="14,8" Click="BtnChangePass_Click"/>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
             <!-- Database -->
             <Border Background="{StaticResource BgCard}" CornerRadius="10" Padding="18" BorderBrush="{StaticResource BorderLight}" BorderThickness="1">
                 <StackPanel>

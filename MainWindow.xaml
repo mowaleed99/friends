@@ -32,21 +32,68 @@
                 </StackPanel>
 
                 <!-- Navigation Menu -->
-                <StackPanel>
-                    <Button Content="{DynamicResource NavDashboard}" Tag="Dashboard" Click="Nav_Click" Style="{StaticResource NavButtonStyle}"/>
-                    <Button Content="{DynamicResource NavSales}" Tag="Sales" Click="Nav_Click" Style="{StaticResource NavButtonStyle}"/>
-                    <Button Content="{DynamicResource NavInventory}" Tag="Inventory" Click="Nav_Click" Style="{StaticResource NavButtonStyle}"/>
-                    <Button Content="{DynamicResource NavSuppliers}" Tag="Suppliers" Click="Nav_Click" Style="{StaticResource NavButtonStyle}"/>
-                    <Button Content="{DynamicResource NavCustomers}" Tag="Customers" Click="Nav_Click" Style="{StaticResource NavButtonStyle}"/>
-                    <Button Content="{DynamicResource NavRepairs}" Tag="Repairs" Click="Nav_Click" Style="{StaticResource NavButtonStyle}"/>
-                    <Button Content="{DynamicResource NavHR}" Tag="HR" Click="Nav_Click" Style="{StaticResource NavButtonStyle}"/>
-                    <Button Content="{DynamicResource NavContracts}" Tag="Contracts" Click="Nav_Click" Style="{StaticResource NavButtonStyle}"/>
-                    <Button Content="{DynamicResource NavExpenses}" Tag="Expenses" Click="Nav_Click" Style="{StaticResource NavButtonStyle}"/>
-                    <Button Content="{DynamicResource NavAccounts}" Tag="Accounts" Click="Nav_Click" Style="{StaticResource NavButtonStyle}"/>
-                    <Button Content="{DynamicResource NavCapital}" Tag="Capital" Click="Nav_Click" Style="{StaticResource NavButtonStyle}"/>
-                    <Button Content="{DynamicResource NavReports}" Tag="Reports" Click="Nav_Click" Style="{StaticResource NavButtonStyle}"/>
-                    <Button Content="{DynamicResource NavSettings}" Tag="Settings" Click="Nav_Click" Style="{StaticResource NavButtonStyle}"/>
-                </StackPanel>
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel>
+                        <Button Tag="Dashboard" Click="Nav_Click" Style="{StaticResource NavButtonStyle}">
+                            <DockPanel Width="190">
+                                <TextBlock Text="F1" DockPanel.Dock="Right" Foreground="#64748B" FontSize="11" VerticalAlignment="Center"/>
+                                <TextBlock Text="{DynamicResource NavDashboard}"/>
+                            </DockPanel>
+                        </Button>
+                        <Button Tag="Sales" Click="Nav_Click" Style="{StaticResource NavButtonStyle}">
+                            <DockPanel Width="190">
+                                <TextBlock Text="F2" DockPanel.Dock="Right" Foreground="#64748B" FontSize="11" VerticalAlignment="Center"/>
+                                <TextBlock Text="{DynamicResource NavSales}"/>
+                            </DockPanel>
+                        </Button>
+                        <Button Tag="Inventory" Click="Nav_Click" Style="{StaticResource NavButtonStyle}">
+                            <DockPanel Width="190">
+                                <TextBlock Text="F3" DockPanel.Dock="Right" Foreground="#64748B" FontSize="11" VerticalAlignment="Center"/>
+                                <TextBlock Text="{DynamicResource NavInventory}"/>
+                            </DockPanel>
+                        </Button>
+                        <Button Tag="Suppliers" Click="Nav_Click" Style="{StaticResource NavButtonStyle}">
+                            <DockPanel Width="190">
+                                <TextBlock Text="F4" DockPanel.Dock="Right" Foreground="#64748B" FontSize="11" VerticalAlignment="Center"/>
+                                <TextBlock Text="{DynamicResource NavSuppliers}"/>
+                            </DockPanel>
+                        </Button>
+                        <Button Tag="Customers" Click="Nav_Click" Style="{StaticResource NavButtonStyle}">
+                            <DockPanel Width="190">
+                                <TextBlock Text="F5" DockPanel.Dock="Right" Foreground="#64748B" FontSize="11" VerticalAlignment="Center"/>
+                                <TextBlock Text="{DynamicResource NavCustomers}"/>
+                            </DockPanel>
+                        </Button>
+                        <Button Tag="Repairs" Click="Nav_Click" Style="{StaticResource NavButtonStyle}">
+                            <DockPanel Width="190">
+                                <TextBlock Text="F6" DockPanel.Dock="Right" Foreground="#64748B" FontSize="11" VerticalAlignment="Center"/>
+                                <TextBlock Text="{DynamicResource NavRepairs}"/>
+                            </DockPanel>
+                        </Button>
+                        <Button Tag="Expenses" Click="Nav_Click" Style="{StaticResource NavButtonStyle}">
+                            <DockPanel Width="190">
+                                <TextBlock Text="F7" DockPanel.Dock="Right" Foreground="#64748B" FontSize="11" VerticalAlignment="Center"/>
+                                <TextBlock Text="{DynamicResource NavExpenses}"/>
+                            </DockPanel>
+                        </Button>
+                        <Button Tag="Accounts" Click="Nav_Click" Style="{StaticResource NavButtonStyle}">
+                            <DockPanel Width="190">
+                                <TextBlock Text="F8" DockPanel.Dock="Right" Foreground="#64748B" FontSize="11" VerticalAlignment="Center"/>
+                                <TextBlock Text="{DynamicResource NavAccounts}"/>
+                            </DockPanel>
+                        </Button>
+                        <Button Tag="Reports" Click="Nav_Click" Style="{StaticResource NavButtonStyle}">
+                            <DockPanel Width="190">
+                                <TextBlock Text="F9" DockPanel.Dock="Right" Foreground="#64748B" FontSize="11" VerticalAlignment="Center"/>
+                                <TextBlock Text="{DynamicResource NavReports}"/>
+                            </DockPanel>
+                        </Button>
+                        <Button Content="{DynamicResource NavCapital}" Tag="Capital" Click="Nav_Click" Style="{StaticResource NavButtonStyle}"/>
+                        <Button Content="{DynamicResource NavHR}" Tag="HR" Click="Nav_Click" Style="{StaticResource NavButtonStyle}"/>
+                        <Button Content="{DynamicResource NavContracts}" Tag="Contracts" Click="Nav_Click" Style="{StaticResource NavButtonStyle}"/>
+                        <Button Content="{DynamicResource NavSettings}" Tag="Settings" Click="Nav_Click" Style="{StaticResource NavButtonStyle}"/>
+                    </StackPanel>
+                </ScrollViewer>
             </DockPanel>
         </Border>
 

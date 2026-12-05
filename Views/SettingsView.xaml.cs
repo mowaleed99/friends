@@ -29,6 +29,18 @@ namespace Friends.Views
             MessageBox.Show("تم حفظ بيانات المحل بنجاح!", "Friends", MessageBoxButton.OK, MessageBoxImage.Information);
         }
 
+        private void BtnChangePass_Click(object sender, RoutedEventArgs e)
+        {
+            if (string.IsNullOrWhiteSpace(TxtNewAdminPass.Password))
+            {
+                MessageBox.Show("أدخل كلمة المرور الجديدة أولاً.", "Friends", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
+            SettingsService.AdminPassword = TxtNewAdminPass.Password;
+            TxtNewAdminPass.Clear();
+            MessageBox.Show("تم تغيير كلمة مرور المدير بنجاح!", "Friends", MessageBoxButton.OK, MessageBoxImage.Information);
+        }
+
         private void LoadPrinters()
         {
             var printers = new List<string>();

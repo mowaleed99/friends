@@ -45,6 +45,25 @@ namespace Friends.Views
             if (IsLoaded) UpdateTotalDisplay();
         }
 
+        private void TxtQty_KeyDown(object sender, System.Windows.Input.KeyEventArgs e)
+        {
+            if (e.Key == System.Windows.Input.Key.Enter)
+            {
+                BtnAddLine_Click(sender, e);
+                e.Handled = true;
+            }
+        }
+
+        private void UserControl_PreviewKeyDown(object sender, System.Windows.Input.KeyEventArgs e)
+        {
+            if (System.Windows.Input.Keyboard.Modifiers == System.Windows.Input.ModifierKeys.Control)
+            {
+                if (e.Key == System.Windows.Input.Key.S) { BtnSaveInvoice_Click(sender, e); e.Handled = true; }
+                else if (e.Key == System.Windows.Input.Key.P) { BtnPrint_Click(sender, e); e.Handled = true; }
+                else if (e.Key == System.Windows.Input.Key.Q) { BtnQuotation_Click(sender, e); e.Handled = true; }
+            }
+        }
+
         private void TxtScanBarcode_KeyDown(object sender, System.Windows.Input.KeyEventArgs e)
         {
             if (e.Key != System.Windows.Input.Key.Enter) return;
@@ -94,6 +113,15 @@ namespace Friends.Views
             });
             UpdateTotalDisplay();
             TxtQty.Text = "1";
+        }
+
+        private void BtnRemoveCartLine_Click(object sender, RoutedEventArgs e)
+        {
+            if ((sender as FrameworkElement)?.DataContext is InvoiceLine line)
+            {
+                _cart.Remove(line);
+                UpdateTotalDisplay();
+            }
         }
 
         private void BtnSaveInvoice_Click(object sender, RoutedEventArgs e)

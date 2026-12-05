@@ -110,6 +110,8 @@ namespace Friends
                 case Key.F7: NavigateTo("Expenses"); e.Handled = true; break;
                 case Key.F8: NavigateTo("Accounts"); e.Handled = true; break;
                 case Key.F9: NavigateTo("Reports"); e.Handled = true; break;
+                case Key.F10: NavigateTo("Capital"); e.Handled = true; break;
+                case Key.F11: NavigateTo("Settings"); e.Handled = true; break;
             }
         }
     }
