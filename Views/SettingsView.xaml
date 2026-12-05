@@ -1,0 +1,48 @@
+<UserControl x:Class="Friends.Views.SettingsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel>
+            <TextBlock Text="{DynamicResource SettingsTitle}" FontSize="22" FontWeight="Bold" Foreground="{StaticResource TextPrimary}" Margin="0,0,0,16"/>
+
+            <!-- VAT & Currency -->
+            <Border Background="{StaticResource BgCard}" CornerRadius="10" Padding="18" Margin="0,0,0,14" BorderBrush="{StaticResource BorderLight}" BorderThickness="1">
+                <StackPanel>
+                    <TextBlock Text="إعدادات الضريبة والعملة (سلطنة عُمان)" FontSize="15" FontWeight="Bold" Foreground="{StaticResource TextPrimary}" Margin="0,0,0,10"/>
+                    <CheckBox x:Name="ChkVat" Content="تفعيل ضريبة القيمة المضافة (5% VAT) على الفواتير" FontSize="14" Checked="ChkVat_Changed" Unchecked="ChkVat_Changed" Margin="0,0,0,8"/>
+                    <TextBlock Text="العملة الافتراضية: الريال العُماني (ر.ع. / OMR)" FontSize="13" Foreground="{StaticResource TextSecondary}"/>
+                </StackPanel>
+            </Border>
+
+            <!-- Printers -->
+            <Border Background="{StaticResource BgCard}" CornerRadius="10" Padding="18" Margin="0,0,0,14" BorderBrush="{StaticResource BorderLight}" BorderThickness="1">
+                <StackPanel>
+                    <TextBlock Text="إعدادات الطابعات (Printers)" FontSize="15" FontWeight="Bold" Foreground="{StaticResource TextPrimary}" Margin="0,0,0,12"/>
+                    <WrapPanel Orientation="Horizontal">
+                        <StackPanel Margin="0,0,14,8">
+                            <TextBlock Text="طابعة الفواتير / الريسيت" FontSize="12" Foreground="{StaticResource TextSecondary}" Margin="0,0,0,4"/>
+                            <ComboBox x:Name="CmbReceiptPrinter" Width="210" Padding="6,6" SelectionChanged="Printer_Changed"/>
+                        </StackPanel>
+                        <StackPanel Margin="0,0,14,8">
+                            <TextBlock Text="طابعة الباركود" FontSize="12" Foreground="{StaticResource TextSecondary}" Margin="0,0,0,4"/>
+                            <ComboBox x:Name="CmbBarcodePrinter" Width="210" Padding="6,6" SelectionChanged="Printer_Changed"/>
+                        </StackPanel>
+                        <StackPanel Margin="0,0,0,8">
+                            <TextBlock Text="طابعة التقارير A4" FontSize="12" Foreground="{StaticResource TextSecondary}" Margin="0,0,0,4"/>
+                            <ComboBox x:Name="CmbReportPrinter" Width="210" Padding="6,6" SelectionChanged="Printer_Changed"/>
+                        </StackPanel>
+                    </WrapPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- Database -->
+            <Border Background="{StaticResource BgCard}" CornerRadius="10" Padding="18" BorderBrush="{StaticResource BorderLight}" BorderThickness="1">
+                <StackPanel>
+                    <TextBlock Text="{DynamicResource SettingsDbLabel}" FontSize="14" FontWeight="SemiBold" Foreground="{StaticResource TextPrimary}"/>
+                    <TextBox x:Name="TxtDbPath" Margin="0,8,0,14" Padding="10,8" FontSize="13" IsReadOnly="True" Background="#F8FAFC"/>
+                    <Button Content="{DynamicResource SettingsTestDb}" Style="{StaticResource PrimaryButtonStyle}" HorizontalAlignment="Left" Click="BtnTestDb_Click"/>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

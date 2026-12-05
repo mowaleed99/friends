@@ -1,0 +1,57 @@
+﻿<Window x:Class="Friends.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="{DynamicResource AppTitle}"
+        Height="720" Width="1180" MinHeight="600" MinWidth="960"
+        WindowStartupLocation="CenterScreen"
+        FlowDirection="RightToLeft"
+        PreviewKeyDown="Window_PreviewKeyDown"
+        Background="{StaticResource BgPrimary}">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="240"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- Sidebar -->
+        <Border Grid.Column="0" Background="{StaticResource BgSidebar}">
+            <DockPanel LastChildFill="True">
+                <!-- Brand Header -->
+                <StackPanel DockPanel.Dock="Top" Margin="18,22,18,20">
+                    <TextBlock Text="FRIENDS" Foreground="White" FontSize="22" FontWeight="Bold"/>
+                    <TextBlock x:Name="TxtDbStatus" Text="{DynamicResource StatusDemo}" Foreground="#94A3B8" FontSize="12" Margin="0,4,0,0"/>
+                </StackPanel>
+
+                <!-- Bottom Language Toggle -->
+                <StackPanel DockPanel.Dock="Bottom" Margin="12,12,12,18">
+                    <Button Content="{DynamicResource ToggleLang}"
+                            Click="BtnToggleLang_Click"
+                            Style="{StaticResource NavButtonStyle}"
+                            Background="#334155" Foreground="White" HorizontalContentAlignment="Center"/>
+                </StackPanel>
+
+                <!-- Navigation Menu -->
+                <StackPanel>
+                    <Button Content="{DynamicResource NavDashboard}" Tag="Dashboard" Click="Nav_Click" Style="{StaticResource NavButtonStyle}"/>
+                    <Button Content="{DynamicResource NavSales}" Tag="Sales" Click="Nav_Click" Style="{StaticResource NavButtonStyle}"/>
+                    <Button Content="{DynamicResource NavInventory}" Tag="Inventory" Click="Nav_Click" Style="{StaticResource NavButtonStyle}"/>
+                    <Button Content="{DynamicResource NavSuppliers}" Tag="Suppliers" Click="Nav_Click" Style="{StaticResource NavButtonStyle}"/>
+                    <Button Content="{DynamicResource NavCustomers}" Tag="Customers" Click="Nav_Click" Style="{StaticResource NavButtonStyle}"/>
+                    <Button Content="{DynamicResource NavRepairs}" Tag="Repairs" Click="Nav_Click" Style="{StaticResource NavButtonStyle}"/>
+                    <Button Content="{DynamicResource NavHR}" Tag="HR" Click="Nav_Click" Style="{StaticResource NavButtonStyle}"/>
+                    <Button Content="{DynamicResource NavContracts}" Tag="Contracts" Click="Nav_Click" Style="{StaticResource NavButtonStyle}"/>
+                    <Button Content="{DynamicResource NavExpenses}" Tag="Expenses" Click="Nav_Click" Style="{StaticResource NavButtonStyle}"/>
+                    <Button Content="{DynamicResource NavAccounts}" Tag="Accounts" Click="Nav_Click" Style="{StaticResource NavButtonStyle}"/>
+                    <Button Content="{DynamicResource NavCapital}" Tag="Capital" Click="Nav_Click" Style="{StaticResource NavButtonStyle}"/>
+                    <Button Content="{DynamicResource NavReports}" Tag="Reports" Click="Nav_Click" Style="{StaticResource NavButtonStyle}"/>
+                    <Button Content="{DynamicResource NavSettings}" Tag="Settings" Click="Nav_Click" Style="{StaticResource NavButtonStyle}"/>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <!-- Main Content Area -->
+        <Grid Grid.Column="1" Margin="24">
+            <ContentControl x:Name="MainContent"/>
+        </Grid>
+    </Grid>
+</Window>

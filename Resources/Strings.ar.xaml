@@ -1,0 +1,57 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib">
+    <sys:String x:Key="AppTitle">Friends — نظام الحسابات والمبيعات</sys:String>
+    <sys:String x:Key="NavDashboard">لوحة التحكم</sys:String>
+    <sys:String x:Key="NavSales">المبيعات والفواتير</sys:String>
+    <sys:String x:Key="NavInventory">المخازن والأصناف</sys:String>
+    <sys:String x:Key="NavSuppliers">الموردين والمشتريات</sys:String>
+    <sys:String x:Key="NavCustomers">العملاء والمديونيات</sys:String>
+    <sys:String x:Key="NavRepairs">الصيانة</sys:String>
+    <sys:String x:Key="NavHR">شؤون الموظفين (HR)</sys:String>
+    <sys:String x:Key="NavContracts">العقود والأقساط</sys:String>
+    <sys:String x:Key="NavExpenses">المصروفات</sys:String>
+    <sys:String x:Key="NavAccounts">الحسابات العامة (GL)</sys:String>
+    <sys:String x:Key="NavCapital">رأس المال والشركاء والإهلاك</sys:String>
+    <sys:String x:Key="NavReports">التقارير والأرباح</sys:String>
+    <sys:String x:Key="NavSettings">الإعدادات</sys:String>
+    <sys:String x:Key="ToggleLang">English</sys:String>
+    <sys:String x:Key="StatusConnected">متصل بقاعدة البيانات</sys:String>
+    <sys:String x:Key="StatusDemo">وضع التجربة (Demo)</sys:String>
+
+    <sys:String x:Key="DashWelcome">مرحباً بك في Friends</sys:String>
+    <sys:String x:Key="DashSubtitle">نظرة عامة سريعة على المبيعات والمخازن والحسابات</sys:String>
+    <sys:String x:Key="CardSalesToday">مبيعات اليوم</sys:String>
+    <sys:String x:Key="CardInvoicesCount">عدد الفواتير</sys:String>
+    <sys:String x:Key="CardItemsCount">الأصناف بالمخزن</sys:String>
+    <sys:String x:Key="CardNetBalance">صافي الرصيد</sys:String>
+
+    <sys:String x:Key="ColId">الكود</sys:String>
+    <sys:String x:Key="ColName">الاسم / البيان</sys:String>
+    <sys:String x:Key="ColQty">الكمية</sys:String>
+    <sys:String x:Key="ColPrice">السعر</sys:String>
+    <sys:String x:Key="ColTotal">الإجمالي</sys:String>
+    <sys:String x:Key="ColDate">التاريخ</sys:String>
+    <sys:String x:Key="ColType">النوع</sys:String>
+    <sys:String x:Key="ColBalance">الرصيد</sys:String>
+
+    <sys:String x:Key="BtnNewInvoice">فاتورة جديدة</sys:String>
+    <sys:String x:Key="BtnSaveInvoice">حفظ الفاتورة</sys:String>
+    <sys:String x:Key="ColPhone">الهاتف</sys:String>
+    <sys:String x:Key="ColDevice">الجهاز</sys:String>
+    <sys:String x:Key="ColIssue">العطل</sys:String>
+    <sys:String x:Key="ColStatus">الحالة</sys:String>
+    <sys:String x:Key="BtnAddItem">إضافة صنف</sys:String>
+    <sys:String x:Key="BtnAdd">إضافة</sys:String>
+    <sys:String x:Key="BtnRefresh">تحديث</sys:String>
+    <sys:String x:Key="CapitalSectionTitle">حركات رأس المال</sys:String>
+    <sys:String x:Key="DepreciationSectionTitle">مصاريف التأسيس والأصول الثابتة (الإهلاك)</sys:String>
+    <sys:String x:Key="ColBuyPrice">سعر الشراء</sys:String>
+    <sys:String x:Key="ColCost">التكلفة</sys:String>
+    <sys:String x:Key="ColRate">الإهلاك %</sys:String>
+    <sys:String x:Key="ColMonthlyDep">إهلاك شهري</sys:String>
+    <sys:String x:Key="ColBookValue">القيمة الحالية</sys:String>
+    <sys:String x:Key="SettingsTitle">إعدادات النظام</sys:String>
+    <sys:String x:Key="SettingsDbLabel">مسار قاعدة البيانات:</sys:String>
+    <sys:String x:Key="SettingsTestDb">اختبار الاتصال</sys:String>
+</ResourceDictionary>

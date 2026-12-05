@@ -1,0 +1,118 @@
+using System.Collections.Generic;
+using System.Linq;
+using System.Windows;
+using System.Windows.Controls;
+using Friends.Models;
+using Friends.Services;
+
+namespace Friends.Views
+{
+    public partial class InventoryView : UserControl
+    {
+        private List<InventoryItem> _allItems = new();
+
+        public InventoryView()
+        {
+            InitializeComponent();
+            LoadData();
+        }
+
+        private void LoadData()
+        {
+            _allItems = DatabaseService.GetInventoryItems();
+            GridInventory.ItemsSource = _allItems;
+        }
+
+        private void TxtSearch_TextChanged(object sender, TextChangedEventArgs e)
+        {
+            var q = TxtSearch.Text.Trim().ToLowerInvariant();
+            GridInventory.ItemsSource = string.IsNullOrEmpty(q)
+                ? _allItems
+                : _allItems.Where(i => i.Name.ToLowerInvariant().Contains(q) || i.Category.ToLowerInvariant().Contains(q)).ToList();
+        }
+
+        private void BtnAddItem_Click(object sender, RoutedEventArgs e)
+        {
+            if (string.IsNullOrWhiteSpace(TxtName.Text) ||
+                !decimal.TryParse(TxtBuy.Text, out decimal buy) ||
+                !decimal.TryParse(TxtSell.Text, out decimal sell) ||
+                !decimal.TryParse(TxtQty.Text, out decimal qty))
+            {
+                MessageBox.Show("من فضلك أدخل بيانات الصنف والأسعار والكمية بشكل صحيح.", "Friends", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
+
+            DatabaseService.AddInventoryItem(new InventoryItem
+            {
+                Name = TxtName.Text.Trim(),
+                Category = string.IsNullOrWhiteSpace(TxtCat.Text) ? "عام" : TxtCat.Text.Trim(),
+                BuyPrice = buy,
+                Price = sell,
+                Qty = qty
+            });
+
+            TxtName.Clear();
+            TxtBuy.Clear();
+            TxtSell.Clear();
+            TxtQty.Text = "1";
+            LoadData();
+        }
+
+        private void BtnDownloadTemplate_Click(object sender, RoutedEventArgs e)
+        {
+            var dlg = new Microsoft.Win32.SaveFileDialog
+            {
+                FileName = "Friends_Inventory_Template.csv",
+                Filter = "Excel CSV (*.csv)|*.csv"
+            };
+            if (dlg.ShowDialog() == true)
+            {
+                var csv = "sep=,\r\n" +
+                          "Name,Category,BuyPrice,SellPrice,Qty\r\n" +
+                          "لابتوب Dell Latitude,لابتوب,180.000,230.000,5\r\n" +
+                          "هارد SSD 512GB,قطع غيار,12.500,18.000,10\r\n";
+                System.IO.File.WriteAllText(dlg.FileName, csv, new System.Text.UTF8Encoding(true));
+                MessageBox.Show("تم حفظ نموذج الإكسيل بنجاح! افتحه بـ Excel واملأ الأصناف ثم اضغط (استيراد من Excel).", "Friends", MessageBoxButton.OK, MessageBoxImage.Information);
+            }
+        }
+
+        private void BtnImportExcel_Click(object sender, RoutedEventArgs e)
+        {
+            var dlg = new Microsoft.Win32.OpenFileDialog
+            {
+                Filter = "Excel CSV (*.csv)|*.csv"
+            };
+            if (dlg.ShowDialog() != true) return;
+
+            var lines = System.IO.File.ReadAllLines(dlg.FileName, System.Text.Encoding.UTF8);
+            int count = 0;
+            for (int i = 0; i < lines.Length; i++)
+            {
+                var line = lines[i].Trim();
+                if (string.IsNullOrWhiteSpace(line) || line.StartsWith("sep=", System.StringComparison.OrdinalIgnoreCase) || line.StartsWith("Name", System.StringComparison.OrdinalIgnoreCase))
+                    continue;
+
+                var sep = line.Contains(';') ? ';' : ',';
+                var cols = line.Split(sep);
+                if (cols.Length < 5) continue;
+
+                if (decimal.TryParse(cols[2].Trim(), System.Globalization.NumberStyles.Any, System.Globalization.CultureInfo.InvariantCulture, out decimal buy) &&
+                    decimal.TryParse(cols[3].Trim(), System.Globalization.NumberStyles.Any, System.Globalization.CultureInfo.InvariantCulture, out decimal sell) &&
+                    decimal.TryParse(cols[4].Trim(), System.Globalization.NumberStyles.Any, System.Globalization.CultureInfo.InvariantCulture, out decimal qty))
+                {
+                    DatabaseService.AddInventoryItem(new InventoryItem
+                    {
+                        Name = cols[0].Trim(),
+                        Category = cols[1].Trim(),
+                        BuyPrice = buy,
+                        Price = sell,
+                        Qty = qty
+                    });
+                    count++;
+                }
+            }
+            LoadData();
+            MessageBox.Show($"تم استيراد {count} صنف بنجاح!", "Friends", MessageBoxButton.OK, MessageBoxImage.Information);
+        }
+    }
+}

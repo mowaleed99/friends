@@ -1,0 +1,8 @@
+bin/
+obj/
+.vs/
+*.user
+*.suo
+Data/*.db
+Data/*.mdf
+Data/*.ldf
