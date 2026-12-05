@@ -36,8 +36,12 @@
         <Border Grid.Row="2" Background="{StaticResource BgCard}" CornerRadius="10" Padding="14" Margin="0,0,0,10" BorderBrush="{StaticResource BorderLight}" BorderThickness="1">
             <WrapPanel Orientation="Horizontal">
                 <StackPanel Margin="0,0,12,4">
+                    <TextBlock Text="المورد" FontSize="12" Foreground="{StaticResource TextSecondary}" Margin="0,0,0,4"/>
+                    <ComboBox x:Name="CmbSupplier" Width="170" Padding="6,6" DisplayMemberPath="Name"/>
+                </StackPanel>
+                <StackPanel Margin="0,0,12,4">
                     <TextBlock Text="تزويد المخزن (اختر الصنف)" FontSize="12" Foreground="{StaticResource TextSecondary}" Margin="0,0,0,4"/>
-                    <ComboBox x:Name="CmbItem" Width="210" Padding="6,6" DisplayMemberPath="Name"/>
+                    <ComboBox x:Name="CmbItem" Width="200" Padding="6,6" DisplayMemberPath="Name"/>
                 </StackPanel>
                 <StackPanel Margin="0,0,12,4">
                     <TextBlock Text="الكمية المشتراة" FontSize="12" Foreground="{StaticResource TextSecondary}" Margin="0,0,0,4"/>

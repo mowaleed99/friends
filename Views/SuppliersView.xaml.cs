@@ -15,7 +15,11 @@ namespace Friends.Views
 
         private void LoadData()
         {
-            GridSuppliers.ItemsSource = DatabaseService.GetSuppliers();
+            var suppliers = DatabaseService.GetSuppliers();
+            GridSuppliers.ItemsSource = suppliers;
+            CmbSupplier.ItemsSource = suppliers;
+            if (CmbSupplier.Items.Count > 0) CmbSupplier.SelectedIndex = 0;
+
             CmbItem.ItemsSource = DatabaseService.GetInventoryItems();
             if (CmbItem.Items.Count > 0) CmbItem.SelectedIndex = 0;
         }
