@@ -32,8 +32,7 @@ namespace Friends.Views
             TxtActiveRepairs.Text = activeRepairs.ToString();
             TxtNetBalance.Text = $"{(netCapital + totalBookValue):N3} {SettingsService.Currency}";
 
-            GridRecentInvoices.ItemsSource = invoices.Take(8).ToList();
-            GridLowStock.ItemsSource = items.Where(i => i.Qty <= 3).ToList();
+            GridRecentInvoices.ItemsSource = invoices.Take(10).ToList();
         }
     }
 }
