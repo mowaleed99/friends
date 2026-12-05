@@ -23,7 +23,11 @@
                 </StackPanel>
                 <StackPanel Margin="0,0,12,6">
                     <TextBlock Text="التصنيف" FontSize="12" Foreground="{StaticResource TextSecondary}" Margin="0,0,0,4"/>
-                    <TextBox x:Name="TxtCat" Width="110" Padding="8,6" Text="كمبيوتر"/>
+                    <TextBox x:Name="TxtCat" Width="105" Padding="8,6" Text="كمبيوتر"/>
+                </StackPanel>
+                <StackPanel Margin="0,0,12,6">
+                    <TextBlock Text="المواصفات / التفاصيل (i7, 16GB, SSD...)" FontSize="12" Foreground="{StaticResource TextSecondary}" Margin="0,0,0,4"/>
+                    <TextBox x:Name="TxtSpecs" Width="210" Padding="8,6"/>
                 </StackPanel>
                 <StackPanel Margin="0,0,12,6">
                     <TextBlock Text="سعر الشراء (ر.ع.)" FontSize="12" Foreground="{StaticResource TextSecondary}" Margin="0,0,0,4"/>
@@ -61,8 +65,9 @@
                 <DataGrid.Columns>
                     <DataGridTextColumn Header="{DynamicResource ColId}" Binding="{Binding Id}" IsReadOnly="True" Width="50"/>
                     <DataGridTextColumn Header="الباركود" Binding="{Binding Barcode}" Width="105"/>
-                    <DataGridTextColumn Header="{DynamicResource ColName}" Binding="{Binding Name}" Width="*"/>
-                    <DataGridTextColumn Header="{DynamicResource ColType}" Binding="{Binding Category}" Width="100"/>
+                    <DataGridTextColumn Header="{DynamicResource ColName}" Binding="{Binding Name}" Width="160"/>
+                    <DataGridTextColumn Header="المواصفات" Binding="{Binding Specs}" Width="*"/>
+                    <DataGridTextColumn Header="{DynamicResource ColType}" Binding="{Binding Category}" Width="90"/>
                     <DataGridTextColumn Header="{DynamicResource ColBuyPrice}" Binding="{Binding BuyPrice, StringFormat=N3}" Width="95"/>
                     <DataGridTextColumn Header="{DynamicResource ColPrice}" Binding="{Binding Price, StringFormat=N3}" Width="95"/>
                     <DataGridTextColumn Header="سعر الجملة" Binding="{Binding WholesalePrice, StringFormat=N3}" Width="95"/>

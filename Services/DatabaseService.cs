@@ -46,6 +46,7 @@ namespace Friends.Services
                     Name TEXT NOT NULL,
                     Barcode TEXT NOT NULL DEFAULT '',
                     Category TEXT NOT NULL,
+                    Specs TEXT NOT NULL DEFAULT '',
                     BuyPrice REAL NOT NULL,
                     SellPrice REAL NOT NULL,
                     WholesalePrice REAL NOT NULL DEFAULT 0,
@@ -140,6 +141,7 @@ namespace Friends.Services
 
             TryExecute(conn, "ALTER TABLE Items ADD COLUMN WholesalePrice REAL NOT NULL DEFAULT 0;");
             TryExecute(conn, "ALTER TABLE Items ADD COLUMN Barcode TEXT NOT NULL DEFAULT '';");
+            TryExecute(conn, "ALTER TABLE Items ADD COLUMN Specs TEXT NOT NULL DEFAULT '';");
         }
 
         private static void TryExecute(SqliteConnection conn, string sql)
@@ -174,7 +176,7 @@ namespace Friends.Services
             using var conn = new SqliteConnection(ConnectionString);
             conn.Open();
             using var cmd = new SqliteCommand(
-                "SELECT Id, Name, Barcode, Category, BuyPrice, SellPrice, WholesalePrice, Qty FROM Items ORDER BY Id DESC", conn);
+                "SELECT Id, Name, Barcode, Category, Specs, BuyPrice, SellPrice, WholesalePrice, Qty FROM Items ORDER BY Id DESC", conn);
             using var r = cmd.ExecuteReader();
             while (r.Read())
             {
@@ -184,10 +186,11 @@ namespace Friends.Services
                     Name = r.GetString(1),
                     Barcode = r.IsDBNull(2) ? "" : r.GetString(2),
                     Category = r.GetString(3),
-                    BuyPrice = Convert.ToDecimal(r.GetDouble(4)),
-                    Price = Convert.ToDecimal(r.GetDouble(5)),
-                    WholesalePrice = Convert.ToDecimal(r.GetDouble(6)),
-                    Qty = Convert.ToDecimal(r.GetDouble(7))
+                    Specs = r.IsDBNull(4) ? "" : r.GetString(4),
+                    BuyPrice = Convert.ToDecimal(r.GetDouble(5)),
+                    Price = Convert.ToDecimal(r.GetDouble(6)),
+                    WholesalePrice = Convert.ToDecimal(r.GetDouble(7)),
+                    Qty = Convert.ToDecimal(r.GetDouble(8))
                 });
             }
             return list;
@@ -198,10 +201,11 @@ namespace Friends.Services
             using var conn = new SqliteConnection(ConnectionString);
             conn.Open();
             using var cmd = new SqliteCommand(
-                "INSERT INTO Items (Name, Barcode, Category, BuyPrice, SellPrice, WholesalePrice, Qty) VALUES ($n, $bc, $c, $b, $s, $w, $q); SELECT last_insert_rowid();", conn);
+                "INSERT INTO Items (Name, Barcode, Category, Specs, BuyPrice, SellPrice, WholesalePrice, Qty) VALUES ($n, $bc, $c, $sp, $b, $s, $w, $q); SELECT last_insert_rowid();", conn);
             cmd.Parameters.AddWithValue("$n", item.Name);
             cmd.Parameters.AddWithValue("$bc", item.Barcode ?? "");
             cmd.Parameters.AddWithValue("$c", item.Category);
+            cmd.Parameters.AddWithValue("$sp", item.Specs ?? "");
             cmd.Parameters.AddWithValue("$b", (double)item.BuyPrice);
             cmd.Parameters.AddWithValue("$s", (double)item.Price);
             cmd.Parameters.AddWithValue("$w", (double)item.WholesalePrice);
@@ -225,10 +229,11 @@ namespace Friends.Services
             using var conn = new SqliteConnection(ConnectionString);
             conn.Open();
             using var cmd = new SqliteCommand(
-                "UPDATE Items SET Name = $n, Barcode = $bc, Category = $c, BuyPrice = $b, SellPrice = $s, WholesalePrice = $w, Qty = $q WHERE Id = $id", conn);
+                "UPDATE Items SET Name = $n, Barcode = $bc, Category = $c, Specs = $sp, BuyPrice = $b, SellPrice = $s, WholesalePrice = $w, Qty = $q WHERE Id = $id", conn);
             cmd.Parameters.AddWithValue("$n", item.Name);
             cmd.Parameters.AddWithValue("$bc", item.Barcode ?? "");
             cmd.Parameters.AddWithValue("$c", item.Category);
+            cmd.Parameters.AddWithValue("$sp", item.Specs ?? "");
             cmd.Parameters.AddWithValue("$b", (double)item.BuyPrice);
             cmd.Parameters.AddWithValue("$s", (double)item.Price);
             cmd.Parameters.AddWithValue("$w", (double)item.WholesalePrice);

@@ -26,7 +26,11 @@
                             </StackPanel>
                             <StackPanel Margin="0,0,12,6">
                                 <TextBlock Text="اختر الصنف" FontSize="12" Foreground="{StaticResource TextSecondary}" Margin="0,0,0,4"/>
-                                <ComboBox x:Name="CmbItem" Width="180" DisplayMemberPath="Name"/>
+                                <ComboBox x:Name="CmbItem" Width="180" DisplayMemberPath="Name" SelectionChanged="CmbItem_SelectionChanged"/>
+                            </StackPanel>
+                            <StackPanel Margin="0,0,12,6">
+                                <TextBlock Text="سعر البيع (ر.ع.)" FontSize="12" Foreground="{StaticResource TextSecondary}" Margin="0,0,0,4"/>
+                                <TextBox x:Name="TxtCustomPrice" Width="90" KeyDown="TxtQty_KeyDown"/>
                             </StackPanel>
                             <StackPanel Margin="0,0,12,6">
                                 <TextBlock Text="الكمية (Enter)" FontSize="12" Foreground="{StaticResource TextSecondary}" Margin="0,0,0,4"/>
@@ -34,7 +38,7 @@
                             </StackPanel>
                             <StackPanel Margin="0,0,12,6">
                                 <TextBlock Text="نوع السعر" FontSize="12" Foreground="{StaticResource TextSecondary}" Margin="0,0,0,4"/>
-                                <ComboBox x:Name="CmbPriceTier" Width="90" SelectedIndex="0">
+                                <ComboBox x:Name="CmbPriceTier" Width="90" SelectedIndex="0" SelectionChanged="CmbItem_SelectionChanged">
                                     <ComboBoxItem Content="قطاعي"/>
                                     <ComboBoxItem Content="جملة"/>
                                 </ComboBox>

@@ -31,6 +31,7 @@ namespace Friends.Views
                 ? _allItems
                 : _allItems.Where(i => i.Name.ToLowerInvariant().Contains(q)
                     || i.Category.ToLowerInvariant().Contains(q)
+                    || i.Specs.ToLowerInvariant().Contains(q)
                     || i.Barcode.ToLowerInvariant().Contains(q)).ToList();
         }
 
@@ -56,6 +57,7 @@ namespace Friends.Views
                 Name = TxtName.Text.Trim(),
                 Barcode = TxtBarcode.Text.Trim(),
                 Category = string.IsNullOrWhiteSpace(TxtCat.Text) ? "عام" : TxtCat.Text.Trim(),
+                Specs = TxtSpecs.Text.Trim(),
                 BuyPrice = buy,
                 Price = sell,
                 WholesalePrice = wholesale,
@@ -64,6 +66,7 @@ namespace Friends.Views
 
             TxtName.Clear();
             TxtBarcode.Clear();
+            TxtSpecs.Clear();
             TxtBuy.Clear();
             TxtSell.Clear();
             TxtWholesale.Text = "0";

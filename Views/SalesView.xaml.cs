@@ -26,6 +26,20 @@ namespace Friends.Views
             CmbItem.ItemsSource = DatabaseService.GetInventoryItems();
             if (CmbItem.Items.Count > 0) CmbItem.SelectedIndex = 0;
             GridSales.ItemsSource = DatabaseService.GetRecentInvoices();
+            SyncDefaultPrice();
+        }
+
+        private void CmbItem_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (IsLoaded) SyncDefaultPrice();
+        }
+
+        private void SyncDefaultPrice()
+        {
+            if (TxtCustomPrice == null || CmbItem?.SelectedItem is not InventoryItem item) return;
+            bool isWholesale = CmbPriceTier?.SelectedIndex == 1 && item.WholesalePrice > 0;
+            decimal defaultPrice = isWholesale ? item.WholesalePrice : item.Price;
+            TxtCustomPrice.Text = defaultPrice.ToString("0.###");
         }
 
         private void UpdateTotalDisplay()
@@ -101,7 +115,17 @@ namespace Friends.Views
             }
 
             bool isWholesale = CmbPriceTier.SelectedIndex == 1 && item.WholesalePrice > 0;
-            decimal unitPrice = isWholesale ? item.WholesalePrice : item.Price;
+            decimal unitPrice = decimal.TryParse(TxtCustomPrice?.Text, out decimal custom) && custom > 0
+                ? custom
+                : (isWholesale ? item.WholesalePrice : item.Price);
+
+            if (unitPrice <= item.BuyPrice)
+            {
+                MessageBox.Show(
+                    $"تحذير! سعر البيع ({unitPrice:N3} {SettingsService.Currency}) أقل من أو يساوي سعر التكلفة ({item.BuyPrice:N3} {SettingsService.Currency}).\nلا يمكن البيع بسعر التكلفة أو بخسارة!",
+                    "حماية التكلفة — Friends", MessageBoxButton.OK, MessageBoxImage.Stop);
+                return;
+            }
 
             _cart.Add(new InvoiceLine
             {
@@ -113,6 +137,7 @@ namespace Friends.Views
             });
             UpdateTotalDisplay();
             TxtQty.Text = "1";
+            SyncDefaultPrice();
         }
 
         private void BtnRemoveCartLine_Click(object sender, RoutedEventArgs e)
