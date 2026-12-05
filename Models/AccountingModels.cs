@@ -145,4 +145,15 @@ namespace Friends.Models
         public decimal BuyPrice { get; set; }
         public DateTime Date { get; set; }
     }
+
+    public class QuotationRecord
+    {
+        public int Id { get; set; }
+        public string QuoteNo { get; set; } = string.Empty;
+        public string CustomerName { get; set; } = string.Empty;
+        public string Phone { get; set; } = string.Empty;
+        public DateTime Date { get; set; }
+        public decimal Total { get; set; }
+        public string ItemsSummary { get; set; } = string.Empty;
+    }
 }

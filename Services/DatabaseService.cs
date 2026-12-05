@@ -136,12 +136,25 @@ namespace Friends.Services
                     QtyRemaining REAL NOT NULL,
                     BuyPrice REAL NOT NULL,
                     Date TEXT NOT NULL
+                );
+                CREATE TABLE IF NOT EXISTS Quotations (
+                    Id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    QuoteNo TEXT NOT NULL,
+                    CustomerName TEXT NOT NULL,
+                    Phone TEXT NOT NULL,
+                    Date TEXT NOT NULL,
+                    Total REAL NOT NULL,
+                    ItemsSummary TEXT NOT NULL
                 );";
             cmd.ExecuteNonQuery();
 
             TryExecute(conn, "ALTER TABLE Items ADD COLUMN WholesalePrice REAL NOT NULL DEFAULT 0;");
             TryExecute(conn, "ALTER TABLE Items ADD COLUMN Barcode TEXT NOT NULL DEFAULT '';");
             TryExecute(conn, "ALTER TABLE Items ADD COLUMN Specs TEXT NOT NULL DEFAULT '';");
+            TryExecute(conn, "PRAGMA journal_mode=WAL;");
+            TryExecute(conn, "CREATE INDEX IF NOT EXISTS IX_Items_Barcode ON Items(Barcode);");
+            TryExecute(conn, "CREATE INDEX IF NOT EXISTS IX_StockBatches_Item ON StockBatches(ItemId, BatchNumber);");
+            TryExecute(conn, "CREATE INDEX IF NOT EXISTS IX_Invoices_Date ON Invoices(Date);");
         }
 
         private static void TryExecute(SqliteConnection conn, string sql)
@@ -634,6 +647,31 @@ namespace Friends.Services
             cmd.ExecuteNonQuery();
         }
 
+        public static void AddCustomerDebt(string customerName, decimal debtAmount)
+        {
+            if (debtAmount <= 0 || string.IsNullOrWhiteSpace(customerName)) return;
+            using var conn = new SqliteConnection(ConnectionString);
+            conn.Open();
+
+            using var sel = new SqliteCommand("SELECT Id FROM Customers WHERE Name = $n LIMIT 1", conn);
+            sel.Parameters.AddWithValue("$n", customerName.Trim());
+            var existing = sel.ExecuteScalar();
+            if (existing != null)
+            {
+                using var upd = new SqliteCommand("UPDATE Customers SET Balance = Balance + $d WHERE Id = $id", conn);
+                upd.Parameters.AddWithValue("$d", (double)debtAmount);
+                upd.Parameters.AddWithValue("$id", Convert.ToInt32(existing));
+                upd.ExecuteNonQuery();
+            }
+            else
+            {
+                using var ins = new SqliteCommand("INSERT INTO Customers (Name, Phone, Balance) VALUES ($n, '', $d)", conn);
+                ins.Parameters.AddWithValue("$n", customerName.Trim());
+                ins.Parameters.AddWithValue("$d", (double)debtAmount);
+                ins.ExecuteNonQuery();
+            }
+        }
+
         public static List<Employee> GetEmployees()
         {
             var list = new List<Employee>();
@@ -757,6 +795,44 @@ namespace Friends.Services
                 "INSERT INTO AppSettings (Key, Value) VALUES ($k, $v) ON CONFLICT(Key) DO UPDATE SET Value = $v", conn);
             cmd.Parameters.AddWithValue("$k", key);
             cmd.Parameters.AddWithValue("$v", value);
+            cmd.ExecuteNonQuery();
+        }
+
+        public static List<QuotationRecord> GetQuotations()
+        {
+            var list = new List<QuotationRecord>();
+            using var conn = new SqliteConnection(ConnectionString);
+            conn.Open();
+            using var cmd = new SqliteCommand("SELECT Id, QuoteNo, CustomerName, Phone, Date, Total, ItemsSummary FROM Quotations ORDER BY Id DESC", conn);
+            using var r = cmd.ExecuteReader();
+            while (r.Read())
+            {
+                list.Add(new QuotationRecord
+                {
+                    Id = r.GetInt32(0),
+                    QuoteNo = r.GetString(1),
+                    CustomerName = r.GetString(2),
+                    Phone = r.GetString(3),
+                    Date = DateTime.Parse(r.GetString(4)),
+                    Total = Convert.ToDecimal(r.GetDouble(5)),
+                    ItemsSummary = r.GetString(6)
+                });
+            }
+            return list;
+        }
+
+        public static void AddQuotation(QuotationRecord q)
+        {
+            using var conn = new SqliteConnection(ConnectionString);
+            conn.Open();
+            using var cmd = new SqliteCommand(
+                "INSERT INTO Quotations (QuoteNo, CustomerName, Phone, Date, Total, ItemsSummary) VALUES ($qn, $c, $p, $dt, $tot, $sum)", conn);
+            cmd.Parameters.AddWithValue("$qn", q.QuoteNo);
+            cmd.Parameters.AddWithValue("$c", q.CustomerName);
+            cmd.Parameters.AddWithValue("$p", q.Phone);
+            cmd.Parameters.AddWithValue("$dt", q.Date.ToString("yyyy-MM-dd"));
+            cmd.Parameters.AddWithValue("$tot", (double)q.Total);
+            cmd.Parameters.AddWithValue("$sum", q.ItemsSummary);
             cmd.ExecuteNonQuery();
         }
     }

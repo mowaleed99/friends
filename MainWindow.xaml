@@ -47,6 +47,7 @@
                                 <TextBlock Text="{DynamicResource NavSales}"/>
                             </DockPanel>
                         </Button>
+                        <Button Content="{DynamicResource NavQuotations}" Tag="Quotations" Click="Nav_Click" Style="{StaticResource NavButtonStyle}"/>
                         <Button Tag="Inventory" Click="Nav_Click" Style="{StaticResource NavButtonStyle}">
                             <DockPanel Width="190">
                                 <TextBlock Text="F3" DockPanel.Dock="Right" Foreground="#64748B" FontSize="11" VerticalAlignment="Center"/>

@@ -25,12 +25,12 @@
                                 <TextBox x:Name="TxtScanBarcode" Width="120" KeyDown="TxtScanBarcode_KeyDown"/>
                             </StackPanel>
                             <StackPanel Margin="0,0,12,6">
-                                <TextBlock Text="اختر الصنف" FontSize="12" Foreground="{StaticResource TextSecondary}" Margin="0,0,0,4"/>
-                                <ComboBox x:Name="CmbItem" Width="180" DisplayMemberPath="Name" SelectionChanged="CmbItem_SelectionChanged"/>
+                                <TextBlock Text="اختر الصنف (اكتب للبحث)" FontSize="12" Foreground="{StaticResource TextSecondary}" Margin="0,0,0,4"/>
+                                <ComboBox x:Name="CmbItem" Width="210" DisplayMemberPath="Name" IsEditable="True" IsTextSearchEnabled="False" StaysOpenOnEdit="True" SelectionChanged="CmbItem_SelectionChanged" PreviewKeyDown="CmbItem_PreviewKeyDown" KeyUp="CmbItem_KeyUp"/>
                             </StackPanel>
                             <StackPanel Margin="0,0,12,6">
-                                <TextBlock Text="سعر البيع (ر.ع.)" FontSize="12" Foreground="{StaticResource TextSecondary}" Margin="0,0,0,4"/>
-                                <TextBox x:Name="TxtCustomPrice" Width="90" KeyDown="TxtQty_KeyDown"/>
+                                <TextBlock Text="سعر البيع (Enter)" FontSize="12" Foreground="{StaticResource TextSecondary}" Margin="0,0,0,4"/>
+                                <TextBox x:Name="TxtCustomPrice" Width="90" KeyDown="TxtCustomPrice_KeyDown"/>
                             </StackPanel>
                             <StackPanel Margin="0,0,12,6">
                                 <TextBlock Text="الكمية (Enter)" FontSize="12" Foreground="{StaticResource TextSecondary}" Margin="0,0,0,4"/>
@@ -56,6 +56,10 @@
                             <StackPanel Margin="0,0,12,6">
                                 <TextBlock Text="الخصم (ر.ع.)" FontSize="12" Foreground="{StaticResource TextSecondary}" Margin="0,0,0,4"/>
                                 <TextBox x:Name="TxtDiscount" Width="75" Text="0" TextChanged="TxtDiscount_TextChanged"/>
+                            </StackPanel>
+                            <StackPanel Margin="0,0,12,6">
+                                <TextBlock Text="المدفوع (فارغ = كامل)" FontSize="12" Foreground="{StaticResource TextSecondary}" Margin="0,0,0,4"/>
+                                <TextBox x:Name="TxtPaidAmount" Width="95" TextChanged="TxtDiscount_TextChanged"/>
                             </StackPanel>
                         </WrapPanel>
                     </Border>

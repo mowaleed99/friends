@@ -4,6 +4,7 @@
     <sys:String x:Key="AppTitle">Friends — Accounting &amp; POS</sys:String>
     <sys:String x:Key="NavDashboard">Dashboard</sys:String>
     <sys:String x:Key="NavSales">Sales &amp; Invoices</sys:String>
+    <sys:String x:Key="NavQuotations">Quotations</sys:String>
     <sys:String x:Key="NavInventory">Inventory &amp; Items</sys:String>
     <sys:String x:Key="NavSuppliers">Suppliers &amp; Purchases</sys:String>
     <sys:String x:Key="NavCustomers">Customers &amp; Debts</sys:String>

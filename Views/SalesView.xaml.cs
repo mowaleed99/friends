@@ -11,6 +11,7 @@ namespace Friends.Views
     public partial class SalesView : UserControl
     {
         private readonly ObservableCollection<InvoiceLine> _cart = new();
+        private System.Collections.Generic.List<InventoryItem> _allItems = new();
 
         public SalesView()
         {
@@ -23,10 +24,23 @@ namespace Friends.Views
 
         private void LoadData()
         {
-            CmbItem.ItemsSource = DatabaseService.GetInventoryItems();
+            _allItems = DatabaseService.GetInventoryItems();
+            CmbItem.ItemsSource = _allItems;
             if (CmbItem.Items.Count > 0) CmbItem.SelectedIndex = 0;
             GridSales.ItemsSource = DatabaseService.GetRecentInvoices();
             SyncDefaultPrice();
+        }
+
+        private void CmbItem_KeyUp(object sender, System.Windows.Input.KeyEventArgs e)
+        {
+            if (e.Key == System.Windows.Input.Key.Up || e.Key == System.Windows.Input.Key.Down || e.Key == System.Windows.Input.Key.Enter || e.Key == System.Windows.Input.Key.Tab)
+                return;
+
+            var q = CmbItem.Text.Trim().ToLowerInvariant();
+            CmbItem.ItemsSource = string.IsNullOrEmpty(q)
+                ? _allItems
+                : _allItems.Where(i => i.Name.ToLowerInvariant().Contains(q) || i.Specs.ToLowerInvariant().Contains(q) || i.Barcode.Contains(q)).ToList();
+            CmbItem.IsDropDownOpen = true;
         }
 
         private void CmbItem_SelectionChanged(object sender, SelectionChangedEventArgs e)
@@ -50,7 +64,12 @@ namespace Friends.Views
             decimal afterDiscount = Math.Max(0, sub - discount);
             decimal vat = afterDiscount * SettingsService.VatRate;
             decimal grand = afterDiscount + vat;
-            TxtVatInfo.Text = SettingsService.IsVatEnabled ? "الإجمالي شامل 5% ضريبة:" : "الإجمالي (بدون ضريبة):";
+            decimal paid = decimal.TryParse(TxtPaidAmount?.Text, out decimal p) ? p : grand;
+            decimal remaining = Math.Max(0, grand - paid);
+
+            TxtVatInfo.Text = remaining > 0
+                ? $"الإجمالي: {grand:N3} | المتبقي (دين): {remaining:N3} {SettingsService.Currency}"
+                : (SettingsService.IsVatEnabled ? "الإجمالي شامل 5% ضريبة:" : "الإجمالي (مدفوع بالكامل):");
             TxtCartTotal.Text = $"{grand:N3} {SettingsService.Currency}";
         }
 
@@ -59,11 +78,33 @@ namespace Friends.Views
             if (IsLoaded) UpdateTotalDisplay();
         }
 
+        private void CmbItem_PreviewKeyDown(object sender, System.Windows.Input.KeyEventArgs e)
+        {
+            if (e.Key == System.Windows.Input.Key.Enter)
+            {
+                SyncDefaultPrice();
+                TxtCustomPrice.Focus();
+                TxtCustomPrice.SelectAll();
+                e.Handled = true;
+            }
+        }
+
+        private void TxtCustomPrice_KeyDown(object sender, System.Windows.Input.KeyEventArgs e)
+        {
+            if (e.Key == System.Windows.Input.Key.Enter)
+            {
+                TxtQty.Focus();
+                TxtQty.SelectAll();
+                e.Handled = true;
+            }
+        }
+
         private void TxtQty_KeyDown(object sender, System.Windows.Input.KeyEventArgs e)
         {
             if (e.Key == System.Windows.Input.Key.Enter)
             {
                 BtnAddLine_Click(sender, e);
+                CmbItem.Focus();
                 e.Handled = true;
             }
         }
@@ -108,33 +149,54 @@ namespace Friends.Views
 
         private void BtnAddLine_Click(object sender, RoutedEventArgs e)
         {
-            if (CmbItem.SelectedItem is not InventoryItem item || !decimal.TryParse(TxtQty.Text, out decimal qty) || qty <= 0)
+            if (!decimal.TryParse(TxtQty.Text, out decimal qty) || qty <= 0)
             {
-                MessageBox.Show("اختر صنفاً وأدخل كمية صحيحة.", "Friends", MessageBoxButton.OK, MessageBoxImage.Warning);
+                MessageBox.Show("أدخل كمية صحيحة.", "Friends", MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
 
-            bool isWholesale = CmbPriceTier.SelectedIndex == 1 && item.WholesalePrice > 0;
-            decimal unitPrice = decimal.TryParse(TxtCustomPrice?.Text, out decimal custom) && custom > 0
-                ? custom
-                : (isWholesale ? item.WholesalePrice : item.Price);
-
-            if (unitPrice <= item.BuyPrice)
+            if (CmbItem.SelectedItem is InventoryItem item)
             {
-                MessageBox.Show(
-                    $"تحذير! سعر البيع ({unitPrice:N3} {SettingsService.Currency}) أقل من أو يساوي سعر التكلفة ({item.BuyPrice:N3} {SettingsService.Currency}).\nلا يمكن البيع بسعر التكلفة أو بخسارة!",
-                    "حماية التكلفة — Friends", MessageBoxButton.OK, MessageBoxImage.Stop);
+                bool isWholesale = CmbPriceTier.SelectedIndex == 1 && item.WholesalePrice > 0;
+                decimal unitPrice = decimal.TryParse(TxtCustomPrice?.Text, out decimal custom) && custom > 0
+                    ? custom
+                    : (isWholesale ? item.WholesalePrice : item.Price);
+
+                if (unitPrice <= item.BuyPrice)
+                {
+                    MessageBox.Show(
+                        $"تحذير! سعر البيع ({unitPrice:N3} {SettingsService.Currency}) أقل من أو يساوي سعر التكلفة ({item.BuyPrice:N3} {SettingsService.Currency}).\nلا يمكن البيع بسعر التكلفة أو بخسارة!",
+                        "حماية التكلفة — Friends", MessageBoxButton.OK, MessageBoxImage.Stop);
+                    return;
+                }
+
+                _cart.Add(new InvoiceLine
+                {
+                    ItemId = item.Id,
+                    ItemName = item.Name,
+                    Qty = qty,
+                    BuyPrice = item.BuyPrice,
+                    SellPrice = unitPrice
+                });
+            }
+            else if (!string.IsNullOrWhiteSpace(CmbItem.Text) && decimal.TryParse(TxtCustomPrice?.Text, out decimal freePrice) && freePrice > 0)
+            {
+                _cart.Add(new InvoiceLine
+                {
+                    ItemId = 0,
+                    ItemName = CmbItem.Text.Trim(),
+                    Qty = qty,
+                    BuyPrice = 0,
+                    SellPrice = freePrice
+                });
+                CmbItem.Text = string.Empty;
+            }
+            else
+            {
+                MessageBox.Show("اختر صنفاً من القائمة أو اكتب اسم الصنف وسعره لإضافته في عرض السعر.", "Friends", MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
 
-            _cart.Add(new InvoiceLine
-            {
-                ItemId = item.Id,
-                ItemName = item.Name,
-                Qty = qty,
-                BuyPrice = item.BuyPrice,
-                SellPrice = unitPrice
-            });
             UpdateTotalDisplay();
             TxtQty.Text = "1";
             SyncDefaultPrice();
@@ -166,23 +228,38 @@ namespace Friends.Views
             decimal totalFifoCost = 0;
             foreach (var line in _cart)
             {
-                totalFifoCost += DatabaseService.ConsumeFifoAndDeduct(line.ItemId, line.Qty, line.BuyPrice);
+                if (line.ItemId > 0)
+                    totalFifoCost += DatabaseService.ConsumeFifoAndDeduct(line.ItemId, line.Qty, line.BuyPrice);
             }
+
+            decimal paid = decimal.TryParse(TxtPaidAmount?.Text, out decimal p) ? p : grand;
+            decimal remaining = Math.Max(0, grand - paid);
+            var customerName = string.IsNullOrWhiteSpace(TxtCustomer.Text) ? "عميل نقدي" : TxtCustomer.Text.Trim();
 
             DatabaseService.AddInvoice(new InvoiceRecord
             {
-                CustomerName = string.IsNullOrWhiteSpace(TxtCustomer.Text) ? "عميل نقدي" : TxtCustomer.Text.Trim(),
+                CustomerName = customerName,
                 Date = DpInvoiceDate.SelectedDate ?? DateTime.Today,
-                Type = payType,
+                Type = remaining > 0 ? $"مدفوع {paid:N3} / دين {remaining:N3}" : payType,
                 Total = grand,
                 Profit = afterDiscount - totalFifoCost
             });
 
+            if (remaining > 0)
+            {
+                DatabaseService.AddCustomerDebt(customerName, remaining);
+            }
+
             _cart.Clear();
             if (TxtDiscount != null) TxtDiscount.Text = "0";
+            if (TxtPaidAmount != null) TxtPaidAmount.Clear();
             UpdateTotalDisplay();
             LoadData();
-            MessageBox.Show("تم حفظ الفاتورة وخصم الكميات من المخزن بنجاح!", "Friends", MessageBoxButton.OK, MessageBoxImage.Information);
+            MessageBox.Show(
+                remaining > 0
+                    ? $"تم حفظ الفاتورة وترحيل المتبقي ({remaining:N3} {SettingsService.Currency}) إلى مديونية العميل ({customerName})!"
+                    : "تم حفظ الفاتورة وخصم الكميات من المخزن بنجاح!",
+                "Friends", MessageBoxButton.OK, MessageBoxImage.Information);
         }
 
         private void BtnReturnInvoice_Click(object sender, RoutedEventArgs e)
@@ -235,49 +312,153 @@ namespace Friends.Views
             var doc = new System.Windows.Documents.FlowDocument
             {
                 PageWidth = 793,
-                PagePadding = new Thickness(40),
+                PageHeight = 1122,
+                ColumnWidth = 793,
+                PagePadding = new Thickness(36),
                 FontFamily = new System.Windows.Media.FontFamily("Segoe UI"),
-                FlowDirection = FlowDirection.RightToLeft
+                FlowDirection = FlowDirection.LeftToRight
             };
 
-            doc.Blocks.Add(new System.Windows.Documents.Paragraph(new System.Windows.Documents.Run(SettingsService.ShopName))
-            { FontSize = 20, FontWeight = FontWeights.Bold, TextAlignment = TextAlignment.Center });
-            doc.Blocks.Add(new System.Windows.Documents.Paragraph(new System.Windows.Documents.Run($"CR: {SettingsService.ShopCR}  |  TEL: {SettingsService.ShopPhone}\n{SettingsService.ShopAddress}"))
-            { FontSize = 11, TextAlignment = TextAlignment.Center });
-            var invDate = DpInvoiceDate.SelectedDate ?? DateTime.Today;
-            doc.Blocks.Add(new System.Windows.Documents.Paragraph(new System.Windows.Documents.Run($"{docTitle}\nالعميل / Customer: {TxtCustomer.Text}   |   التاريخ / Date: {invDate:yyyy-MM-dd}"))
-            { FontSize = 13, FontWeight = FontWeights.SemiBold, TextAlignment = TextAlignment.Center, Margin = new Thickness(0, 10, 0, 12) });
+            // 1. Logo Banner
+            try
+            {
+                var logoImg = new System.Windows.Controls.Image
+                {
+                    Source = new System.Windows.Media.Imaging.BitmapImage(new Uri("pack://application:,,,/Assets/logo.jpeg")),
+                    Height = 85,
+                    Stretch = System.Windows.Media.Stretch.Uniform
+                };
+                doc.Blocks.Add(new System.Windows.Documents.BlockUIContainer(logoImg) { Margin = new Thickness(0, 0, 0, 6) });
+            }
+            catch { }
 
-            var table = new System.Windows.Documents.Table { CellSpacing = 0 };
-            for (int c = 0; c < 5; c++) table.Columns.Add(new System.Windows.Documents.TableColumn());
+            // 2. Company Details & Title
+            doc.Blocks.Add(new System.Windows.Documents.Paragraph(new System.Windows.Documents.Run($"CR: {SettingsService.ShopCR}   |   TEL: {SettingsService.ShopPhone}\n{SettingsService.ShopAddress}"))
+            { FontSize = 11, TextAlignment = TextAlignment.Center, Margin = new Thickness(0, 0, 0, 8) });
+            doc.Blocks.Add(new System.Windows.Documents.Paragraph(new System.Windows.Documents.Run(docTitle))
+            { FontSize = 17, FontWeight = FontWeights.Bold, TextAlignment = TextAlignment.Center, Margin = new Thickness(0, 4, 0, 12) });
+
+            // 3. Customer & Date Box
+            var invDate = DpInvoiceDate.SelectedDate ?? DateTime.Today;
+            var infoTable = new System.Windows.Documents.Table { CellSpacing = 0, Margin = new Thickness(0, 0, 0, 14) };
+            infoTable.Columns.Add(new System.Windows.Documents.TableColumn { Width = new GridLength(130) });
+            infoTable.Columns.Add(new System.Windows.Documents.TableColumn { Width = new GridLength(230) });
+            infoTable.Columns.Add(new System.Windows.Documents.TableColumn { Width = new GridLength(120) });
+            infoTable.Columns.Add(new System.Windows.Documents.TableColumn { Width = new GridLength(240) });
+            var infoRg = new System.Windows.Documents.TableRowGroup();
+            var infoRow = new System.Windows.Documents.TableRow();
+            var darkBg = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(89, 89, 89));
+            infoRow.Cells.Add(MakeCell("Customer / العميل", true, darkBg, System.Windows.Media.Brushes.White));
+            infoRow.Cells.Add(MakeCell(TxtCustomer.Text, false, System.Windows.Media.Brushes.White, System.Windows.Media.Brushes.Black));
+            infoRow.Cells.Add(MakeCell("Date / التاريخ", true, darkBg, System.Windows.Media.Brushes.White));
+            infoRow.Cells.Add(MakeCell(invDate.ToString("yyyy-MM-dd"), false, System.Windows.Media.Brushes.White, System.Windows.Media.Brushes.Black));
+            infoRg.Rows.Add(infoRow);
+            infoTable.RowGroups.Add(infoRg);
+            doc.Blocks.Add(infoTable);
+
+            // 4. Items Table (Black Header, Alternating Rows)
+            var table = new System.Windows.Documents.Table { CellSpacing = 0, Margin = new Thickness(0, 0, 0, 10) };
+            table.Columns.Add(new System.Windows.Documents.TableColumn { Width = new GridLength(45) });
+            table.Columns.Add(new System.Windows.Documents.TableColumn { Width = new GridLength(365) });
+            table.Columns.Add(new System.Windows.Documents.TableColumn { Width = new GridLength(80) });
+            table.Columns.Add(new System.Windows.Documents.TableColumn { Width = new GridLength(115) });
+            table.Columns.Add(new System.Windows.Documents.TableColumn { Width = new GridLength(115) });
             var rg = new System.Windows.Documents.TableRowGroup();
+
             var header = new System.Windows.Documents.TableRow();
             foreach (var h in new[] { "م", "Description / البيان", "Qty / الكمية", "Unit Price (OMR)", "Amount (OMR)" })
-                header.Cells.Add(new System.Windows.Documents.TableCell(new System.Windows.Documents.Paragraph(new System.Windows.Documents.Run(h)) { FontWeight = FontWeights.Bold }) { BorderBrush = System.Windows.Media.Brushes.Gray, BorderThickness = new Thickness(0.5), Padding = new Thickness(6) });
+                header.Cells.Add(MakeCell(h, true, System.Windows.Media.Brushes.Black, System.Windows.Media.Brushes.White, TextAlignment.Center));
             rg.Rows.Add(header);
 
             int idx = 1;
+            var altBg = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(243, 244, 246));
             foreach (var line in _cart)
             {
+                var bg = (idx % 2 == 0) ? altBg : System.Windows.Media.Brushes.White;
                 var row = new System.Windows.Documents.TableRow();
-                foreach (var val in new[] { idx++.ToString(), line.ItemName, line.Qty.ToString("N0"), line.SellPrice.ToString("N3"), line.LineTotal.ToString("N3") })
-                    row.Cells.Add(new System.Windows.Documents.TableCell(new System.Windows.Documents.Paragraph(new System.Windows.Documents.Run(val))) { BorderBrush = System.Windows.Media.Brushes.LightGray, BorderThickness = new Thickness(0.5), Padding = new Thickness(6) });
+                row.Cells.Add(MakeCell(idx++.ToString(), false, bg, System.Windows.Media.Brushes.Black, TextAlignment.Center));
+                row.Cells.Add(MakeCell(line.ItemName, false, bg, System.Windows.Media.Brushes.Black, TextAlignment.Left));
+                row.Cells.Add(MakeCell(line.Qty.ToString("N0"), false, bg, System.Windows.Media.Brushes.Black, TextAlignment.Center));
+                row.Cells.Add(MakeCell(line.SellPrice.ToString("N3"), false, bg, System.Windows.Media.Brushes.Black, TextAlignment.Right));
+                row.Cells.Add(MakeCell(line.LineTotal.ToString("N3"), false, bg, System.Windows.Media.Brushes.Black, TextAlignment.Right));
                 rg.Rows.Add(row);
             }
             table.RowGroups.Add(rg);
             doc.Blocks.Add(table);
 
+            // 5. Totals Table (Hides VAT when disabled, hides Discount when 0)
             decimal sub = _cart.Sum(l => l.LineTotal);
             decimal discount = decimal.TryParse(TxtDiscount?.Text, out decimal d) ? d : 0;
             decimal afterDiscount = Math.Max(0, sub - discount);
             decimal vat = afterDiscount * SettingsService.VatRate;
             decimal grand = afterDiscount + vat;
-            doc.Blocks.Add(new System.Windows.Documents.Paragraph(new System.Windows.Documents.Run($"\nSubtotal: {sub:N3} OMR\nDiscount: {discount:N3} OMR\nVAT (5%): {vat:N3} OMR\nGrand Total: {grand:N3} OMR"))
-            { FontSize = 13, FontWeight = FontWeights.Bold });
-            doc.Blocks.Add(new System.Windows.Documents.Paragraph(new System.Windows.Documents.Run("\nPrepared By: ____________     Customer Approval: ____________     Company Stamp: ____________"))
-            { FontSize = 11, Margin = new Thickness(0, 20, 0, 0) });
+
+            var totTable = new System.Windows.Documents.Table { CellSpacing = 0, Margin = new Thickness(0, 0, 0, 18) };
+            totTable.Columns.Add(new System.Windows.Documents.TableColumn { Width = new GridLength(490) });
+            totTable.Columns.Add(new System.Windows.Documents.TableColumn { Width = new GridLength(230) });
+            var totRg = new System.Windows.Documents.TableRowGroup();
+
+            var rSub = new System.Windows.Documents.TableRow();
+            rSub.Cells.Add(MakeCell("Subtotal / المجموع الفرعي", true, System.Windows.Media.Brushes.White, System.Windows.Media.Brushes.Black));
+            rSub.Cells.Add(MakeCell($"{sub:N3} OMR", true, System.Windows.Media.Brushes.White, System.Windows.Media.Brushes.Black, TextAlignment.Right));
+            totRg.Rows.Add(rSub);
+
+            if (discount > 0)
+            {
+                var rDisc = new System.Windows.Documents.TableRow();
+                rDisc.Cells.Add(MakeCell("Discount / الخصم", true, System.Windows.Media.Brushes.White, System.Windows.Media.Brushes.Black));
+                rDisc.Cells.Add(MakeCell($"{discount:N3} OMR", true, System.Windows.Media.Brushes.White, System.Windows.Media.Brushes.Black, TextAlignment.Right));
+                totRg.Rows.Add(rDisc);
+            }
+
+            if (SettingsService.IsVatEnabled)
+            {
+                var rVat = new System.Windows.Documents.TableRow();
+                rVat.Cells.Add(MakeCell("VAT (5%) / ضريبة القيمة المضافة", true, System.Windows.Media.Brushes.White, System.Windows.Media.Brushes.Black));
+                rVat.Cells.Add(MakeCell($"{vat:N3} OMR", true, System.Windows.Media.Brushes.White, System.Windows.Media.Brushes.Black, TextAlignment.Right));
+                totRg.Rows.Add(rVat);
+            }
+
+            var rGrand = new System.Windows.Documents.TableRow();
+            rGrand.Cells.Add(MakeCell("Grand Total / الإجمالي النهائي (OMR)", true, darkBg, System.Windows.Media.Brushes.White));
+            rGrand.Cells.Add(MakeCell($"{grand:N3} OMR", true, darkBg, System.Windows.Media.Brushes.White, TextAlignment.Right));
+            totRg.Rows.Add(rGrand);
+
+            totTable.RowGroups.Add(totRg);
+            doc.Blocks.Add(totTable);
+
+            // 6. Footer Signatures
+            var footTable = new System.Windows.Documents.Table { CellSpacing = 0, Margin = new Thickness(0, 28, 0, 0) };
+            for (int c = 0; c < 3; c++) footTable.Columns.Add(new System.Windows.Documents.TableColumn { Width = new GridLength(240) });
+            var footRg = new System.Windows.Documents.TableRowGroup();
+            var footRow = new System.Windows.Documents.TableRow();
+            foreach (var label in new[] { "Prepared By:\n\n______________________", "Customer Approval:\n\n______________________", "Company Stamp:\n\n______________________" })
+                footRow.Cells.Add(new System.Windows.Documents.TableCell(new System.Windows.Documents.Paragraph(new System.Windows.Documents.Run(label)) { FontSize = 11, TextAlignment = TextAlignment.Center }));
+            footRg.Rows.Add(footRow);
+            footTable.RowGroups.Add(footRg);
+            doc.Blocks.Add(footTable);
 
             dlg.PrintDocument(((System.Windows.Documents.IDocumentPaginatorSource)doc).DocumentPaginator, $"{docTitle} - {TxtCustomer.Text}");
+        }
+
+        private static System.Windows.Documents.TableCell MakeCell(
+            string text, bool bold, System.Windows.Media.Brush bg, System.Windows.Media.Brush fg, TextAlignment align = TextAlignment.Left)
+        {
+            return new System.Windows.Documents.TableCell(
+                new System.Windows.Documents.Paragraph(new System.Windows.Documents.Run(text))
+                {
+                    FontSize = 11,
+                    FontWeight = bold ? FontWeights.Bold : FontWeights.Normal,
+                    Foreground = fg,
+                    TextAlignment = align,
+                    Margin = new Thickness(0)
+                })
+            {
+                Background = bg,
+                BorderBrush = System.Windows.Media.Brushes.Black,
+                BorderThickness = new Thickness(0.5),
+                Padding = new Thickness(7, 5, 7, 5)
+            };
         }
 
         private void BtnExportExcel_Click(object sender, RoutedEventArgs e)

@@ -40,6 +40,7 @@ namespace Friends
             {
                 "Dashboard" => new DashboardView(),
                 "Sales" => new SalesView(),
+                "Quotations" => new QuotationView(),
                 "Inventory" => new InventoryView(),
                 "Suppliers" => new SuppliersView(),
                 "Customers" => new CustomersView(),

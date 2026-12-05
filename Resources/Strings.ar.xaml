@@ -4,6 +4,7 @@
     <sys:String x:Key="AppTitle">Friends — نظام الحسابات والمبيعات</sys:String>
     <sys:String x:Key="NavDashboard">لوحة التحكم</sys:String>
     <sys:String x:Key="NavSales">المبيعات والفواتير</sys:String>
+    <sys:String x:Key="NavQuotations">عروض الأسعار</sys:String>
     <sys:String x:Key="NavInventory">المخازن والأصناف</sys:String>
     <sys:String x:Key="NavSuppliers">الموردين والمشتريات</sys:String>
     <sys:String x:Key="NavCustomers">العملاء والمديونيات</sys:String>
