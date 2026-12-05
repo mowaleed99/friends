@@ -26,6 +26,13 @@
                     <TextBlock Text="الكمية" FontSize="12" Foreground="{StaticResource TextSecondary}" Margin="0,0,0,4"/>
                     <TextBox x:Name="TxtQty" Width="65" Padding="8,6" Text="1"/>
                 </StackPanel>
+                <StackPanel Margin="0,0,12,6">
+                    <TextBlock Text="نوع السعر" FontSize="12" Foreground="{StaticResource TextSecondary}" Margin="0,0,0,4"/>
+                    <ComboBox x:Name="CmbPriceTier" Width="95" Padding="6,6" SelectedIndex="0">
+                        <ComboBoxItem Content="قطاعي"/>
+                        <ComboBoxItem Content="جملة"/>
+                    </ComboBox>
+                </StackPanel>
                 <StackPanel Margin="0,0,12,6" VerticalAlignment="Bottom">
                     <Button Content="إضافة للفاتورة" Style="{StaticResource PrimaryButtonStyle}" Padding="14,8" Click="BtnAddLine_Click"/>
                 </StackPanel>
@@ -36,8 +43,14 @@
                         <ComboBoxItem Content="آجل"/>
                     </ComboBox>
                 </StackPanel>
-                <StackPanel Margin="0,0,16,6" VerticalAlignment="Bottom">
+                <StackPanel Margin="0,0,10,6" VerticalAlignment="Bottom">
                     <Button Content="{DynamicResource BtnSaveInvoice}" Background="{StaticResource AccentGreen}" Style="{StaticResource PrimaryButtonStyle}" Padding="16,8" Click="BtnSaveInvoice_Click"/>
+                </StackPanel>
+                <StackPanel Margin="0,0,10,6" VerticalAlignment="Bottom">
+                    <Button Content="طباعة" Background="#0EA5E9" Style="{StaticResource PrimaryButtonStyle}" Padding="14,8" Click="BtnPrint_Click"/>
+                </StackPanel>
+                <StackPanel Margin="0,0,14,6" VerticalAlignment="Bottom">
+                    <Button Content="عرض أسعار" Background="#8B5CF6" Style="{StaticResource PrimaryButtonStyle}" Padding="14,8" Click="BtnQuotation_Click"/>
                 </StackPanel>
                 <StackPanel Margin="0,0,0,6" VerticalAlignment="Center">
                     <TextBlock x:Name="TxtVatInfo" Text="الإجمالي (ر.ع.)" FontSize="12" Foreground="{StaticResource TextSecondary}"/>

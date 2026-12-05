@@ -36,6 +36,7 @@ namespace Friends.Views
             if (string.IsNullOrWhiteSpace(TxtName.Text) ||
                 !decimal.TryParse(TxtBuy.Text, out decimal buy) ||
                 !decimal.TryParse(TxtSell.Text, out decimal sell) ||
+                !decimal.TryParse(TxtWholesale.Text, out decimal wholesale) ||
                 !decimal.TryParse(TxtQty.Text, out decimal qty))
             {
                 MessageBox.Show("من فضلك أدخل بيانات الصنف والأسعار والكمية بشكل صحيح.", "Friends", MessageBoxButton.OK, MessageBoxImage.Warning);
@@ -48,12 +49,14 @@ namespace Friends.Views
                 Category = string.IsNullOrWhiteSpace(TxtCat.Text) ? "عام" : TxtCat.Text.Trim(),
                 BuyPrice = buy,
                 Price = sell,
+                WholesalePrice = wholesale,
                 Qty = qty
             });
 
             TxtName.Clear();
             TxtBuy.Clear();
             TxtSell.Clear();
+            TxtWholesale.Text = "0";
             TxtQty.Text = "1";
             LoadData();
         }
@@ -113,6 +116,25 @@ namespace Friends.Views
             }
             LoadData();
             MessageBox.Show($"تم استيراد {count} صنف بنجاح!", "Friends", MessageBoxButton.OK, MessageBoxImage.Information);
+        }
+
+        private void BtnSaveEdit_Click(object sender, RoutedEventArgs e)
+        {
+            if ((sender as FrameworkElement)?.DataContext is InventoryItem item)
+            {
+                DatabaseService.UpdateInventoryItem(item);
+                MessageBox.Show($"تم حفظ تعديلات ({item.Name}) بنجاح!", "Friends", MessageBoxButton.OK, MessageBoxImage.Information);
+                LoadData();
+            }
+        }
+
+        private void BtnDelete_Click(object sender, RoutedEventArgs e)
+        {
+            if ((sender as FrameworkElement)?.DataContext is InventoryItem item)
+            {
+                DatabaseService.DeleteById("Items", item.Id);
+                LoadData();
+            }
         }
     }
 }

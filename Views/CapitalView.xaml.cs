@@ -21,6 +21,14 @@ namespace Friends.Views
             GridAssets.ItemsSource = DatabaseService.GetFixedAssets();
         }
 
+        private void TxtPartnersCount_TextChanged(object sender, TextChangedEventArgs e)
+        {
+            if (TxtPartnerShare != null && decimal.TryParse(TxtPartnersCount.Text, out decimal count) && count > 0)
+            {
+                TxtPartnerShare.Text = (100m / count).ToString("0.###");
+            }
+        }
+
         private void BtnAddPartner_Click(object sender, RoutedEventArgs e)
         {
             if (string.IsNullOrWhiteSpace(TxtPartnerName.Text) ||

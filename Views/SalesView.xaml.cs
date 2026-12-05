@@ -44,13 +44,16 @@ namespace Friends.Views
                 return;
             }
 
+            bool isWholesale = CmbPriceTier.SelectedIndex == 1 && item.WholesalePrice > 0;
+            decimal unitPrice = isWholesale ? item.WholesalePrice : item.Price;
+
             _cart.Add(new InvoiceLine
             {
                 ItemId = item.Id,
                 ItemName = item.Name,
                 Qty = qty,
                 BuyPrice = item.BuyPrice,
-                SellPrice = item.Price
+                SellPrice = unitPrice
             });
             UpdateTotalDisplay();
             TxtQty.Text = "1";
@@ -86,6 +89,70 @@ namespace Friends.Views
             UpdateTotalDisplay();
             LoadData();
             MessageBox.Show("تم حفظ الفاتورة وخصم الكميات من المخزن بنجاح!", "Friends", MessageBoxButton.OK, MessageBoxImage.Information);
+        }
+
+        private void BtnPrint_Click(object sender, RoutedEventArgs e)
+        {
+            var dlg = new PrintDialog();
+            if (dlg.ShowDialog() == true)
+            {
+                dlg.PrintVisual(GridCart, "Friends Invoice");
+            }
+        }
+
+        private void BtnQuotation_Click(object sender, RoutedEventArgs e)
+        {
+            if (_cart.Count == 0)
+            {
+                MessageBox.Show("أضف أصنافاً أولاً لعمل عرض أسعار.", "Friends", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
+
+            var dlg = new PrintDialog();
+            if (dlg.ShowDialog() != true) return;
+
+            var doc = new System.Windows.Documents.FlowDocument
+            {
+                PagePadding = new Thickness(40),
+                FontFamily = new System.Windows.Media.FontFamily("Segoe UI"),
+                FlowDirection = FlowDirection.RightToLeft
+            };
+
+            doc.Blocks.Add(new System.Windows.Documents.Paragraph(new System.Windows.Documents.Run("الأصدقاء للكمبيوتر — FRIENDS COMPUTER"))
+            { FontSize = 20, FontWeight = FontWeights.Bold, TextAlignment = TextAlignment.Center });
+            doc.Blocks.Add(new System.Windows.Documents.Paragraph(new System.Windows.Documents.Run("CR: 1667759 | TEL: 92006071 | Mobile: 75149686\nSalalah - Alquf Street, Sultanate of Oman"))
+            { FontSize = 11, TextAlignment = TextAlignment.Center });
+            doc.Blocks.Add(new System.Windows.Documents.Paragraph(new System.Windows.Documents.Run($"عرض سعر | QUOTATION\nالعميل / Customer: {TxtCustomer.Text}   |   التاريخ / Date: {DateTime.Today:yyyy-MM-dd}"))
+            { FontSize = 13, FontWeight = FontWeights.SemiBold, TextAlignment = TextAlignment.Center, Margin = new Thickness(0, 10, 0, 12) });
+
+            var table = new System.Windows.Documents.Table { CellSpacing = 0 };
+            for (int c = 0; c < 5; c++) table.Columns.Add(new System.Windows.Documents.TableColumn());
+            var rg = new System.Windows.Documents.TableRowGroup();
+            var header = new System.Windows.Documents.TableRow();
+            foreach (var h in new[] { "م", "Description / البيان", "Qty / الكمية", "Unit Price (OMR)", "Amount (OMR)" })
+                header.Cells.Add(new System.Windows.Documents.TableCell(new System.Windows.Documents.Paragraph(new System.Windows.Documents.Run(h)) { FontWeight = FontWeights.Bold }) { BorderBrush = System.Windows.Media.Brushes.Gray, BorderThickness = new Thickness(0.5), Padding = new Thickness(6) });
+            rg.Rows.Add(header);
+
+            int idx = 1;
+            foreach (var line in _cart)
+            {
+                var row = new System.Windows.Documents.TableRow();
+                foreach (var val in new[] { idx++.ToString(), line.ItemName, line.Qty.ToString("N0"), line.SellPrice.ToString("N3"), line.LineTotal.ToString("N3") })
+                    row.Cells.Add(new System.Windows.Documents.TableCell(new System.Windows.Documents.Paragraph(new System.Windows.Documents.Run(val))) { BorderBrush = System.Windows.Media.Brushes.LightGray, BorderThickness = new Thickness(0.5), Padding = new Thickness(6) });
+                rg.Rows.Add(row);
+            }
+            table.RowGroups.Add(rg);
+            doc.Blocks.Add(table);
+
+            decimal sub = _cart.Sum(l => l.LineTotal);
+            decimal vat = sub * SettingsService.VatRate;
+            decimal grand = sub + vat;
+            doc.Blocks.Add(new System.Windows.Documents.Paragraph(new System.Windows.Documents.Run($"\nSubtotal: {sub:N3} OMR\nVAT (5%): {vat:N3} OMR\nGrand Total: {grand:N3} OMR"))
+            { FontSize = 13, FontWeight = FontWeights.Bold });
+            doc.Blocks.Add(new System.Windows.Documents.Paragraph(new System.Windows.Documents.Run("\nPrepared By: ____________     Customer Approval: ____________     Company Stamp: ____________"))
+            { FontSize = 11, Margin = new Thickness(0, 20, 0, 0) });
+
+            dlg.PrintDocument(((System.Windows.Documents.IDocumentPaginatorSource)doc).DocumentPaginator, $"Friends Quotation - {TxtCustomer.Text}");
         }
     }
 }

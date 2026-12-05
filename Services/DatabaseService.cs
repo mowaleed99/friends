@@ -34,6 +34,7 @@ namespace Friends.Services
                     Category TEXT NOT NULL,
                     BuyPrice REAL NOT NULL,
                     SellPrice REAL NOT NULL,
+                    WholesalePrice REAL NOT NULL DEFAULT 0,
                     Qty REAL NOT NULL
                 );
                 CREATE TABLE IF NOT EXISTS Invoices (
@@ -108,8 +109,19 @@ namespace Friends.Services
                     TotalAmount REAL NOT NULL,
                     PaidAmount REAL NOT NULL,
                     NextDueDate TEXT NOT NULL
+                );
+                CREATE TABLE IF NOT EXISTS AppSettings (
+                    Key TEXT PRIMARY KEY,
+                    Value TEXT NOT NULL
                 );";
             cmd.ExecuteNonQuery();
+
+            try
+            {
+                using var alter = new SqliteCommand("ALTER TABLE Items ADD COLUMN WholesalePrice REAL NOT NULL DEFAULT 0;", conn);
+                alter.ExecuteNonQuery();
+            }
+            catch { }
         }
 
         public static bool TestConnection(out string message)
@@ -162,6 +174,13 @@ namespace Friends.Services
             cmd.Parameters.AddWithValue("$s", (double)item.Price);
             cmd.Parameters.AddWithValue("$q", (double)item.Qty);
             cmd.ExecuteNonQuery();
+
+            try
+            {
+                using var alter = new SqliteCommand("ALTER TABLE Items ADD COLUMN WholesalePrice REAL NOT NULL DEFAULT 0;", conn);
+                alter.ExecuteNonQuery();
+            }
+            catch { }
         }
 
         public static List<InvoiceRecord> GetRecentInvoices()
@@ -198,6 +217,13 @@ namespace Friends.Services
             cmd.Parameters.AddWithValue("$tot", (double)inv.Total);
             cmd.Parameters.AddWithValue("$p", (double)inv.Profit);
             cmd.ExecuteNonQuery();
+
+            try
+            {
+                using var alter = new SqliteCommand("ALTER TABLE Items ADD COLUMN WholesalePrice REAL NOT NULL DEFAULT 0;", conn);
+                alter.ExecuteNonQuery();
+            }
+            catch { }
         }
 
         public static List<CapitalEntry> GetCapitalEntries()
@@ -232,6 +258,13 @@ namespace Friends.Services
             cmd.Parameters.AddWithValue("$a", (double)entry.Amount);
             cmd.Parameters.AddWithValue("$t", entry.EntryType);
             cmd.ExecuteNonQuery();
+
+            try
+            {
+                using var alter = new SqliteCommand("ALTER TABLE Items ADD COLUMN WholesalePrice REAL NOT NULL DEFAULT 0;", conn);
+                alter.ExecuteNonQuery();
+            }
+            catch { }
         }
 
         public static List<FixedAsset> GetFixedAssets()
@@ -266,6 +299,13 @@ namespace Friends.Services
             cmd.Parameters.AddWithValue("$c", (double)asset.Cost);
             cmd.Parameters.AddWithValue("$r", (double)asset.AnnualRate);
             cmd.ExecuteNonQuery();
+
+            try
+            {
+                using var alter = new SqliteCommand("ALTER TABLE Items ADD COLUMN WholesalePrice REAL NOT NULL DEFAULT 0;", conn);
+                alter.ExecuteNonQuery();
+            }
+            catch { }
         }
 
         public static List<ExpenseEntry> GetExpenses()
@@ -300,6 +340,13 @@ namespace Friends.Services
             cmd.Parameters.AddWithValue("$c", exp.Category);
             cmd.Parameters.AddWithValue("$a", (double)exp.Amount);
             cmd.ExecuteNonQuery();
+
+            try
+            {
+                using var alter = new SqliteCommand("ALTER TABLE Items ADD COLUMN WholesalePrice REAL NOT NULL DEFAULT 0;", conn);
+                alter.ExecuteNonQuery();
+            }
+            catch { }
         }
 
         public static List<dynamic> GetAccounts()
@@ -361,6 +408,13 @@ namespace Friends.Services
             cmd.Parameters.AddWithValue("$p", s.Phone);
             cmd.Parameters.AddWithValue("$b", (double)s.Balance);
             cmd.ExecuteNonQuery();
+
+            try
+            {
+                using var alter = new SqliteCommand("ALTER TABLE Items ADD COLUMN WholesalePrice REAL NOT NULL DEFAULT 0;", conn);
+                alter.ExecuteNonQuery();
+            }
+            catch { }
         }
 
         public static void DeductItemQty(int itemId, decimal qty)
@@ -371,6 +425,13 @@ namespace Friends.Services
             cmd.Parameters.AddWithValue("$q", (double)qty);
             cmd.Parameters.AddWithValue("$id", itemId);
             cmd.ExecuteNonQuery();
+
+            try
+            {
+                using var alter = new SqliteCommand("ALTER TABLE Items ADD COLUMN WholesalePrice REAL NOT NULL DEFAULT 0;", conn);
+                alter.ExecuteNonQuery();
+            }
+            catch { }
         }
 
         public static void AddItemQty(int itemId, decimal qty)
@@ -381,6 +442,13 @@ namespace Friends.Services
             cmd.Parameters.AddWithValue("$q", (double)qty);
             cmd.Parameters.AddWithValue("$id", itemId);
             cmd.ExecuteNonQuery();
+
+            try
+            {
+                using var alter = new SqliteCommand("ALTER TABLE Items ADD COLUMN WholesalePrice REAL NOT NULL DEFAULT 0;", conn);
+                alter.ExecuteNonQuery();
+            }
+            catch { }
         }
 
         public static List<RepairTicket> GetRepairs()
@@ -421,6 +489,13 @@ namespace Friends.Services
             cmd.Parameters.AddWithValue("$cost", (double)t.Cost);
             cmd.Parameters.AddWithValue("$dt", t.Date.ToString("yyyy-MM-dd"));
             cmd.ExecuteNonQuery();
+
+            try
+            {
+                using var alter = new SqliteCommand("ALTER TABLE Items ADD COLUMN WholesalePrice REAL NOT NULL DEFAULT 0;", conn);
+                alter.ExecuteNonQuery();
+            }
+            catch { }
         }
 
         public static List<Partner> GetPartners()
@@ -453,6 +528,13 @@ namespace Friends.Services
             cmd.Parameters.AddWithValue("$s", (double)p.SharePercent);
             cmd.Parameters.AddWithValue("$c", (double)p.CapitalPaid);
             cmd.ExecuteNonQuery();
+
+            try
+            {
+                using var alter = new SqliteCommand("ALTER TABLE Items ADD COLUMN WholesalePrice REAL NOT NULL DEFAULT 0;", conn);
+                alter.ExecuteNonQuery();
+            }
+            catch { }
         }
 
         public static List<Customer> GetCustomers()
@@ -485,6 +567,13 @@ namespace Friends.Services
             cmd.Parameters.AddWithValue("$p", c.Phone);
             cmd.Parameters.AddWithValue("$b", (double)c.Balance);
             cmd.ExecuteNonQuery();
+
+            try
+            {
+                using var alter = new SqliteCommand("ALTER TABLE Items ADD COLUMN WholesalePrice REAL NOT NULL DEFAULT 0;", conn);
+                alter.ExecuteNonQuery();
+            }
+            catch { }
         }
 
         public static List<Employee> GetEmployees()
@@ -521,6 +610,13 @@ namespace Friends.Services
             cmd.Parameters.AddWithValue("$b", (double)e.Bonus);
             cmd.Parameters.AddWithValue("$d", (double)e.Deductions);
             cmd.ExecuteNonQuery();
+
+            try
+            {
+                using var alter = new SqliteCommand("ALTER TABLE Items ADD COLUMN WholesalePrice REAL NOT NULL DEFAULT 0;", conn);
+                alter.ExecuteNonQuery();
+            }
+            catch { }
         }
 
         public static List<ContractRecord> GetContracts()
@@ -556,6 +652,59 @@ namespace Friends.Services
             cmd.Parameters.AddWithValue("$tot", (double)c.TotalAmount);
             cmd.Parameters.AddWithValue("$p", (double)c.PaidAmount);
             cmd.Parameters.AddWithValue("$dt", c.NextDueDate.ToString("yyyy-MM-dd"));
+            cmd.ExecuteNonQuery();
+
+            try
+            {
+                using var alter = new SqliteCommand("ALTER TABLE Items ADD COLUMN WholesalePrice REAL NOT NULL DEFAULT 0;", conn);
+                alter.ExecuteNonQuery();
+            }
+            catch { }
+        }
+
+        public static void DeleteById(string tableName, int id)
+        {
+            using var conn = new SqliteConnection(ConnectionString);
+            conn.Open();
+            using var cmd = new SqliteCommand($"DELETE FROM {tableName} WHERE Id = $id", conn);
+            cmd.Parameters.AddWithValue("$id", id);
+            cmd.ExecuteNonQuery();
+        }
+
+        public static void UpdateInventoryItem(InventoryItem item)
+        {
+            using var conn = new SqliteConnection(ConnectionString);
+            conn.Open();
+            using var cmd = new SqliteCommand(
+                "UPDATE Items SET Name = $n, Category = $c, BuyPrice = $b, SellPrice = $s, WholesalePrice = $w, Qty = $q WHERE Id = $id", conn);
+            cmd.Parameters.AddWithValue("$n", item.Name);
+            cmd.Parameters.AddWithValue("$c", item.Category);
+            cmd.Parameters.AddWithValue("$b", (double)item.BuyPrice);
+            cmd.Parameters.AddWithValue("$s", (double)item.Price);
+            cmd.Parameters.AddWithValue("$w", (double)item.WholesalePrice);
+            cmd.Parameters.AddWithValue("$q", (double)item.Qty);
+            cmd.Parameters.AddWithValue("$id", item.Id);
+            cmd.ExecuteNonQuery();
+        }
+
+        public static string GetSetting(string key, string defaultValue = "")
+        {
+            using var conn = new SqliteConnection(ConnectionString);
+            conn.Open();
+            using var cmd = new SqliteCommand("SELECT Value FROM AppSettings WHERE Key = $k", conn);
+            cmd.Parameters.AddWithValue("$k", key);
+            var res = cmd.ExecuteScalar();
+            return res?.ToString() ?? defaultValue;
+        }
+
+        public static void SaveSetting(string key, string value)
+        {
+            using var conn = new SqliteConnection(ConnectionString);
+            conn.Open();
+            using var cmd = new SqliteCommand(
+                "INSERT INTO AppSettings (Key, Value) VALUES ($k, $v) ON CONFLICT(Key) DO UPDATE SET Value = $v", conn);
+            cmd.Parameters.AddWithValue("$k", key);
+            cmd.Parameters.AddWithValue("$v", value);
             cmd.ExecuteNonQuery();
         }
     }

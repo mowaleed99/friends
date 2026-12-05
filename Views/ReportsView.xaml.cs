@@ -34,5 +34,14 @@ namespace Friends.Views
                 ProfitShare = netProfit * (p.SharePercent / 100m)
             }).ToList();
         }
+
+        private void BtnPrintReport_Click(object sender, System.Windows.RoutedEventArgs e)
+        {
+            var dlg = new System.Windows.Controls.PrintDialog();
+            if (dlg.ShowDialog() == true)
+            {
+                dlg.PrintVisual(this, "Friends Financial Report");
+            }
+        }
     }
 }

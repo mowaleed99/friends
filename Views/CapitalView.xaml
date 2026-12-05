@@ -15,8 +15,12 @@
                                 <TextBox x:Name="TxtPartnerName" Width="170" Padding="8,6"/>
                             </StackPanel>
                             <StackPanel Margin="0,0,12,6">
+                                <TextBlock Text="عدد الشركاء (اختياري)" FontSize="12" Foreground="{StaticResource TextSecondary}" Margin="0,0,0,4"/>
+                                <TextBox x:Name="TxtPartnersCount" Width="90" Padding="8,6" Text="3" TextChanged="TxtPartnersCount_TextChanged"/>
+                            </StackPanel>
+                            <StackPanel Margin="0,0,12,6">
                                 <TextBlock Text="نسبة الشراكة %" FontSize="12" Foreground="{StaticResource TextSecondary}" Margin="0,0,0,4"/>
-                                <TextBox x:Name="TxtPartnerShare" Width="100" Padding="8,6" Text="50"/>
+                                <TextBox x:Name="TxtPartnerShare" Width="100" Padding="8,6" Text="33.333"/>
                             </StackPanel>
                             <StackPanel Margin="0,0,12,6">
                                 <TextBlock Text="رأس المال المدفوع (ر.ع.)" FontSize="12" Foreground="{StaticResource TextSecondary}" Margin="0,0,0,4"/>

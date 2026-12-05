@@ -35,5 +35,14 @@ namespace Friends.Views
             TxtBalance.Text = "0";
             LoadData();
         }
+
+        private void BtnDelete_Click(object sender, RoutedEventArgs e)
+        {
+            if ((sender as FrameworkElement)?.DataContext is Customer c)
+            {
+                DatabaseService.DeleteById("Customers", c.Id);
+                LoadData();
+            }
+        }
     }
 }

@@ -24,7 +24,11 @@
                 </StackPanel>
                 <StackPanel Margin="0,0,12,6">
                     <TextBlock Text="سعر البيع (ر.ع.)" FontSize="12" Foreground="{StaticResource TextSecondary}" Margin="0,0,0,4"/>
-                    <TextBox x:Name="TxtSell" Width="95" Padding="8,6"/>
+                    <TextBox x:Name="TxtSell" Width="90" Padding="8,6"/>
+                </StackPanel>
+                <StackPanel Margin="0,0,12,6">
+                    <TextBlock Text="سعر الجملة (ر.ع.)" FontSize="12" Foreground="{StaticResource TextSecondary}" Margin="0,0,0,4"/>
+                    <TextBox x:Name="TxtWholesale" Width="90" Padding="8,6" Text="0"/>
                 </StackPanel>
                 <StackPanel Margin="0,0,12,6">
                     <TextBlock Text="الكمية" FontSize="12" Foreground="{StaticResource TextSecondary}" Margin="0,0,0,4"/>
@@ -43,14 +47,29 @@
         </Border>
 
         <Border Background="{StaticResource BgCard}" CornerRadius="10" Padding="12" BorderBrush="{StaticResource BorderLight}" BorderThickness="1">
-            <DataGrid x:Name="GridInventory" AutoGenerateColumns="False" IsReadOnly="True" HeadersVisibility="Column" GridLinesVisibility="Horizontal" Background="White" BorderThickness="0" RowHeight="34">
+            <DataGrid x:Name="GridInventory" AutoGenerateColumns="False" IsReadOnly="False" HeadersVisibility="Column" GridLinesVisibility="Horizontal" Background="White" BorderThickness="0" RowHeight="34">
                 <DataGrid.Columns>
-                    <DataGridTextColumn Header="{DynamicResource ColId}" Binding="{Binding Id}" Width="60"/>
+                    <DataGridTextColumn Header="{DynamicResource ColId}" Binding="{Binding Id}" IsReadOnly="True" Width="55"/>
                     <DataGridTextColumn Header="{DynamicResource ColName}" Binding="{Binding Name}" Width="*"/>
-                    <DataGridTextColumn Header="{DynamicResource ColType}" Binding="{Binding Category}" Width="110"/>
-                    <DataGridTextColumn Header="{DynamicResource ColBuyPrice}" Binding="{Binding BuyPrice, StringFormat=N3}" Width="110"/>
-                    <DataGridTextColumn Header="{DynamicResource ColPrice}" Binding="{Binding Price, StringFormat=N3}" Width="110"/>
-                    <DataGridTextColumn Header="{DynamicResource ColQty}" Binding="{Binding Qty, StringFormat=N0}" Width="80"/>
+                    <DataGridTextColumn Header="{DynamicResource ColType}" Binding="{Binding Category}" Width="100"/>
+                    <DataGridTextColumn Header="{DynamicResource ColBuyPrice}" Binding="{Binding BuyPrice, StringFormat=N3}" Width="95"/>
+                    <DataGridTextColumn Header="{DynamicResource ColPrice}" Binding="{Binding Price, StringFormat=N3}" Width="95"/>
+                    <DataGridTextColumn Header="سعر الجملة" Binding="{Binding WholesalePrice, StringFormat=N3}" Width="95"/>
+                    <DataGridTextColumn Header="{DynamicResource ColQty}" Binding="{Binding Qty, StringFormat=N0}" Width="70"/>
+                    <DataGridTemplateColumn Header="حفظ" Width="65">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <Button Content="حفظ" Background="#10B981" Foreground="White" Padding="6,2" BorderThickness="0" Cursor="Hand" Click="BtnSaveEdit_Click"/>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                    <DataGridTemplateColumn Header="حذف" Width="65">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <Button Content="حذف" Background="#EF4444" Foreground="White" Padding="6,2" BorderThickness="0" Cursor="Hand" Click="BtnDelete_Click"/>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
                 </DataGrid.Columns>
             </DataGrid>
         </Border>

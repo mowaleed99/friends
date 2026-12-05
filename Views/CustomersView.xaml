@@ -31,6 +31,13 @@
                     <DataGridTextColumn Header="{DynamicResource ColName}" Binding="{Binding Name}" Width="*"/>
                     <DataGridTextColumn Header="{DynamicResource ColPhone}" Binding="{Binding Phone}" Width="150"/>
                     <DataGridTextColumn Header="{DynamicResource ColBalance}" Binding="{Binding Balance, StringFormat=N3}" Width="140"/>
+                    <DataGridTemplateColumn Header="حذف" Width="70">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <Button Content="حذف" Background="#EF4444" Foreground="White" Padding="6,2" BorderThickness="0" Cursor="Hand" Click="BtnDelete_Click"/>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
                 </DataGrid.Columns>
             </DataGrid>
         </Border>

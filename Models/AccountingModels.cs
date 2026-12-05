@@ -19,6 +19,7 @@ namespace Friends.Models
         public string Category { get; set; } = string.Empty;
         public decimal BuyPrice { get; set; }
         public decimal Price { get; set; }
+        public decimal WholesalePrice { get; set; }
         public decimal Qty { get; set; }
     }
 
