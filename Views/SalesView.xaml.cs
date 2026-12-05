@@ -110,22 +110,23 @@ namespace Friends.Views
             decimal grand = afterDiscount + (afterDiscount * SettingsService.VatRate);
             var payType = (CmbPayType.SelectedItem as ComboBoxItem)?.Content?.ToString() ?? "نقدي";
 
+            decimal totalFifoCost = 0;
+            foreach (var line in _cart)
+            {
+                totalFifoCost += DatabaseService.ConsumeFifoAndDeduct(line.ItemId, line.Qty, line.BuyPrice);
+            }
+
             DatabaseService.AddInvoice(new InvoiceRecord
             {
                 CustomerName = string.IsNullOrWhiteSpace(TxtCustomer.Text) ? "عميل نقدي" : TxtCustomer.Text.Trim(),
                 Date = DpInvoiceDate.SelectedDate ?? DateTime.Today,
                 Type = payType,
                 Total = grand,
-                Profit = _cart.Sum(l => l.LineProfit)
+                Profit = afterDiscount - totalFifoCost
             });
 
-            foreach (var line in _cart)
-            {
-                DatabaseService.DeductItemQty(line.ItemId, line.Qty);
-            }
-
             _cart.Clear();
-            TxtDiscount.Text = "0";
+            if (TxtDiscount != null) TxtDiscount.Text = "0";
             UpdateTotalDisplay();
             LoadData();
             MessageBox.Show("تم حفظ الفاتورة وخصم الكميات من المخزن بنجاح!", "Friends", MessageBoxButton.OK, MessageBoxImage.Information);
@@ -142,7 +143,7 @@ namespace Friends.Views
             DatabaseService.AddInvoice(new InvoiceRecord
             {
                 CustomerName = string.IsNullOrWhiteSpace(TxtCustomer.Text) ? "مرتجع مبيعات" : TxtCustomer.Text.Trim(),
-                Date = DateTime.Today,
+                Date = DpInvoiceDate.SelectedDate ?? DateTime.Today,
                 Type = "مرتجع",
                 Total = -_cart.Sum(l => l.LineTotal),
                 Profit = -_cart.Sum(l => l.LineProfit)
@@ -190,7 +191,8 @@ namespace Friends.Views
             { FontSize = 20, FontWeight = FontWeights.Bold, TextAlignment = TextAlignment.Center });
             doc.Blocks.Add(new System.Windows.Documents.Paragraph(new System.Windows.Documents.Run($"CR: {SettingsService.ShopCR}  |  TEL: {SettingsService.ShopPhone}\n{SettingsService.ShopAddress}"))
             { FontSize = 11, TextAlignment = TextAlignment.Center });
-            doc.Blocks.Add(new System.Windows.Documents.Paragraph(new System.Windows.Documents.Run($"{docTitle}\nالعميل / Customer: {TxtCustomer.Text}   |   التاريخ / Date: {DateTime.Today:yyyy-MM-dd}"))
+            var invDate = DpInvoiceDate.SelectedDate ?? DateTime.Today;
+            doc.Blocks.Add(new System.Windows.Documents.Paragraph(new System.Windows.Documents.Run($"{docTitle}\nالعميل / Customer: {TxtCustomer.Text}   |   التاريخ / Date: {invDate:yyyy-MM-dd}"))
             { FontSize = 13, FontWeight = FontWeights.SemiBold, TextAlignment = TextAlignment.Center, Margin = new Thickness(0, 10, 0, 12) });
 
             var table = new System.Windows.Documents.Table { CellSpacing = 0 };

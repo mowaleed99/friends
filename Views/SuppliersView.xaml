@@ -50,8 +50,16 @@
                     <ComboBox x:Name="CmbItem" Width="200" Padding="6,6" DisplayMemberPath="Name"/>
                 </StackPanel>
                 <StackPanel Margin="0,0,12,4">
+                    <TextBlock Text="رقم الدفعة (FIFO)" FontSize="12" Foreground="{StaticResource TextSecondary}" Margin="0,0,0,4"/>
+                    <TextBox x:Name="TxtBatchNumber" Width="85" Padding="8,6" Text="1"/>
+                </StackPanel>
+                <StackPanel Margin="0,0,12,4">
                     <TextBlock Text="الكمية المشتراة" FontSize="12" Foreground="{StaticResource TextSecondary}" Margin="0,0,0,4"/>
                     <TextBox x:Name="TxtBuyQty" Width="80" Padding="8,6" Text="1"/>
+                </StackPanel>
+                <StackPanel Margin="0,0,12,4">
+                    <TextBlock Text="سعر شراء الدفعة (ر.ع.)" FontSize="12" Foreground="{StaticResource TextSecondary}" Margin="0,0,0,4"/>
+                    <TextBox x:Name="TxtNewBuyPrice" Width="115" Padding="8,6" ToolTip="سعر الشراء لهذه الدفعة"/>
                 </StackPanel>
                 <StackPanel Margin="0,0,10,4" VerticalAlignment="Bottom">
                     <Button Content="تزويد المخزن" Background="{StaticResource AccentGreen}" Style="{StaticResource PrimaryButtonStyle}" Padding="16,8" Click="BtnPurchase_Click"/>

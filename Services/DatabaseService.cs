@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using Friends.Models;
 using Microsoft.Data.Sqlite;
 
@@ -38,11 +39,12 @@ namespace Friends.Services
             using var conn = new SqliteConnection(ConnectionString);
             conn.Open();
 
-            var cmd = conn.CreateCommand();
+            using var cmd = conn.CreateCommand();
             cmd.CommandText = @"
                 CREATE TABLE IF NOT EXISTS Items (
                     Id INTEGER PRIMARY KEY AUTOINCREMENT,
                     Name TEXT NOT NULL,
+                    Barcode TEXT NOT NULL DEFAULT '',
                     Category TEXT NOT NULL,
                     BuyPrice REAL NOT NULL,
                     SellPrice REAL NOT NULL,
@@ -125,19 +127,27 @@ namespace Friends.Services
                 CREATE TABLE IF NOT EXISTS AppSettings (
                     Key TEXT PRIMARY KEY,
                     Value TEXT NOT NULL
+                );
+                CREATE TABLE IF NOT EXISTS StockBatches (
+                    Id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    ItemId INTEGER NOT NULL,
+                    BatchNumber INTEGER NOT NULL DEFAULT 1,
+                    QtyRemaining REAL NOT NULL,
+                    BuyPrice REAL NOT NULL,
+                    Date TEXT NOT NULL
                 );";
             cmd.ExecuteNonQuery();
 
+            TryExecute(conn, "ALTER TABLE Items ADD COLUMN WholesalePrice REAL NOT NULL DEFAULT 0;");
+            TryExecute(conn, "ALTER TABLE Items ADD COLUMN Barcode TEXT NOT NULL DEFAULT '';");
+        }
+
+        private static void TryExecute(SqliteConnection conn, string sql)
+        {
             try
             {
-                using var alter = new SqliteCommand("ALTER TABLE Items ADD COLUMN WholesalePrice REAL NOT NULL DEFAULT 0;", conn);
-                alter.ExecuteNonQuery();
-            }
-            catch { }
-            try
-            {
-                using var alter2 = new SqliteCommand("ALTER TABLE Items ADD COLUMN Barcode TEXT NOT NULL DEFAULT '';", conn);
-                alter2.ExecuteNonQuery();
+                using var cmd = new SqliteCommand(sql, conn);
+                cmd.ExecuteNonQuery();
             }
             catch { }
         }
@@ -163,7 +173,8 @@ namespace Friends.Services
             var list = new List<InventoryItem>();
             using var conn = new SqliteConnection(ConnectionString);
             conn.Open();
-            using var cmd = new SqliteCommand("SELECT Id, Name, Category, BuyPrice, SellPrice, Qty FROM Items ORDER BY Id DESC", conn);
+            using var cmd = new SqliteCommand(
+                "SELECT Id, Name, Barcode, Category, BuyPrice, SellPrice, WholesalePrice, Qty FROM Items ORDER BY Id DESC", conn);
             using var r = cmd.ExecuteReader();
             while (r.Read())
             {
@@ -171,10 +182,12 @@ namespace Friends.Services
                 {
                     Id = r.GetInt32(0),
                     Name = r.GetString(1),
-                    Category = r.GetString(2),
-                    BuyPrice = Convert.ToDecimal(r.GetDouble(3)),
-                    Price = Convert.ToDecimal(r.GetDouble(4)),
-                    Qty = Convert.ToDecimal(r.GetDouble(5))
+                    Barcode = r.IsDBNull(2) ? "" : r.GetString(2),
+                    Category = r.GetString(3),
+                    BuyPrice = Convert.ToDecimal(r.GetDouble(4)),
+                    Price = Convert.ToDecimal(r.GetDouble(5)),
+                    WholesalePrice = Convert.ToDecimal(r.GetDouble(6)),
+                    Qty = Convert.ToDecimal(r.GetDouble(7))
                 });
             }
             return list;
@@ -185,26 +198,161 @@ namespace Friends.Services
             using var conn = new SqliteConnection(ConnectionString);
             conn.Open();
             using var cmd = new SqliteCommand(
-                "INSERT INTO Items (Name, Category, BuyPrice, SellPrice, Qty) VALUES ($n, $c, $b, $s, $q)", conn);
+                "INSERT INTO Items (Name, Barcode, Category, BuyPrice, SellPrice, WholesalePrice, Qty) VALUES ($n, $bc, $c, $b, $s, $w, $q); SELECT last_insert_rowid();", conn);
             cmd.Parameters.AddWithValue("$n", item.Name);
+            cmd.Parameters.AddWithValue("$bc", item.Barcode ?? "");
             cmd.Parameters.AddWithValue("$c", item.Category);
             cmd.Parameters.AddWithValue("$b", (double)item.BuyPrice);
             cmd.Parameters.AddWithValue("$s", (double)item.Price);
+            cmd.Parameters.AddWithValue("$w", (double)item.WholesalePrice);
             cmd.Parameters.AddWithValue("$q", (double)item.Qty);
-            cmd.ExecuteNonQuery();
+            var newId = Convert.ToInt32(cmd.ExecuteScalar());
 
-            try
+            if (item.Qty > 0)
             {
-                using var alter = new SqliteCommand("ALTER TABLE Items ADD COLUMN WholesalePrice REAL NOT NULL DEFAULT 0;", conn);
-                alter.ExecuteNonQuery();
+                using var bcmd = new SqliteCommand(
+                    "INSERT INTO StockBatches (ItemId, BatchNumber, QtyRemaining, BuyPrice, Date) VALUES ($id, 1, $q, $b, $dt)", conn);
+                bcmd.Parameters.AddWithValue("$id", newId);
+                bcmd.Parameters.AddWithValue("$q", (double)item.Qty);
+                bcmd.Parameters.AddWithValue("$b", (double)item.BuyPrice);
+                bcmd.Parameters.AddWithValue("$dt", DateTime.Today.ToString("yyyy-MM-dd"));
+                bcmd.ExecuteNonQuery();
             }
-            catch { }
-            try
+        }
+
+        public static void UpdateInventoryItem(InventoryItem item)
+        {
+            using var conn = new SqliteConnection(ConnectionString);
+            conn.Open();
+            using var cmd = new SqliteCommand(
+                "UPDATE Items SET Name = $n, Barcode = $bc, Category = $c, BuyPrice = $b, SellPrice = $s, WholesalePrice = $w, Qty = $q WHERE Id = $id", conn);
+            cmd.Parameters.AddWithValue("$n", item.Name);
+            cmd.Parameters.AddWithValue("$bc", item.Barcode ?? "");
+            cmd.Parameters.AddWithValue("$c", item.Category);
+            cmd.Parameters.AddWithValue("$b", (double)item.BuyPrice);
+            cmd.Parameters.AddWithValue("$s", (double)item.Price);
+            cmd.Parameters.AddWithValue("$w", (double)item.WholesalePrice);
+            cmd.Parameters.AddWithValue("$q", (double)item.Qty);
+            cmd.Parameters.AddWithValue("$id", item.Id);
+            cmd.ExecuteNonQuery();
+        }
+
+        public static void DeductItemQty(int itemId, decimal qty)
+        {
+            using var conn = new SqliteConnection(ConnectionString);
+            conn.Open();
+            using var cmd = new SqliteCommand("UPDATE Items SET Qty = MAX(0, Qty - $q) WHERE Id = $id", conn);
+            cmd.Parameters.AddWithValue("$q", (double)qty);
+            cmd.Parameters.AddWithValue("$id", itemId);
+            cmd.ExecuteNonQuery();
+        }
+
+        public static void AddItemQty(int itemId, decimal qty)
+        {
+            using var conn = new SqliteConnection(ConnectionString);
+            conn.Open();
+            using var cmd = new SqliteCommand("UPDATE Items SET Qty = Qty + $q WHERE Id = $id", conn);
+            cmd.Parameters.AddWithValue("$q", (double)qty);
+            cmd.Parameters.AddWithValue("$id", itemId);
+            cmd.ExecuteNonQuery();
+        }
+
+        public static void AddStockBatch(int itemId, int batchNumber, decimal qty, decimal buyPrice, DateTime date)
+        {
+            using var conn = new SqliteConnection(ConnectionString);
+            conn.Open();
+
+            using (var ins = new SqliteCommand(
+                "INSERT INTO StockBatches (ItemId, BatchNumber, QtyRemaining, BuyPrice, Date) VALUES ($id, $bn, $q, $b, $dt)", conn))
             {
-                using var alter2 = new SqliteCommand("ALTER TABLE Items ADD COLUMN Barcode TEXT NOT NULL DEFAULT '';", conn);
-                alter2.ExecuteNonQuery();
+                ins.Parameters.AddWithValue("$id", itemId);
+                ins.Parameters.AddWithValue("$bn", batchNumber);
+                ins.Parameters.AddWithValue("$q", (double)qty);
+                ins.Parameters.AddWithValue("$b", (double)buyPrice);
+                ins.Parameters.AddWithValue("$dt", date.ToString("yyyy-MM-dd"));
+                ins.ExecuteNonQuery();
             }
-            catch { }
+
+            using var upd = new SqliteCommand("UPDATE Items SET Qty = Qty + $q, BuyPrice = $b WHERE Id = $id", conn);
+            upd.Parameters.AddWithValue("$q", (double)qty);
+            upd.Parameters.AddWithValue("$b", (double)buyPrice);
+            upd.Parameters.AddWithValue("$id", itemId);
+            upd.ExecuteNonQuery();
+        }
+
+        public static decimal ConsumeFifoAndDeduct(int itemId, decimal qtyToSell, decimal fallbackBuyPrice)
+        {
+            using var conn = new SqliteConnection(ConnectionString);
+            conn.Open();
+
+            var batches = new List<(int Id, decimal Qty, decimal BuyPrice)>();
+            using (var sel = new SqliteCommand(
+                "SELECT Id, QtyRemaining, BuyPrice FROM StockBatches WHERE ItemId = $id AND QtyRemaining > 0 ORDER BY BatchNumber ASC, Id ASC", conn))
+            {
+                sel.Parameters.AddWithValue("$id", itemId);
+                using var r = sel.ExecuteReader();
+                while (r.Read())
+                {
+                    batches.Add((r.GetInt32(0), Convert.ToDecimal(r.GetDouble(1)), Convert.ToDecimal(r.GetDouble(2))));
+                }
+            }
+
+            decimal remainingToSell = qtyToSell;
+            decimal totalCost = 0;
+
+            foreach (var b in batches)
+            {
+                if (remainingToSell <= 0) break;
+                decimal take = Math.Min(b.Qty, remainingToSell);
+                totalCost += take * b.BuyPrice;
+                remainingToSell -= take;
+
+                using var updBatch = new SqliteCommand("UPDATE StockBatches SET QtyRemaining = $rem WHERE Id = $bid", conn);
+                updBatch.Parameters.AddWithValue("$rem", (double)(b.Qty - take));
+                updBatch.Parameters.AddWithValue("$bid", b.Id);
+                updBatch.ExecuteNonQuery();
+            }
+
+            if (remainingToSell > 0)
+            {
+                totalCost += remainingToSell * fallbackBuyPrice;
+            }
+
+            using var updItem = new SqliteCommand("UPDATE Items SET Qty = MAX(0, Qty - $q) WHERE Id = $id", conn);
+            updItem.Parameters.AddWithValue("$q", (double)qtyToSell);
+            updItem.Parameters.AddWithValue("$id", itemId);
+            updItem.ExecuteNonQuery();
+
+            return totalCost;
+        }
+
+        public static void AddPurchaseStock(int itemId, decimal newQty, decimal newUnitBuyPrice)
+        {
+            using var conn = new SqliteConnection(ConnectionString);
+            conn.Open();
+
+            decimal oldQty = 0, oldBuy = 0;
+            using (var sel = new SqliteCommand("SELECT Qty, BuyPrice FROM Items WHERE Id = $id", conn))
+            {
+                sel.Parameters.AddWithValue("$id", itemId);
+                using var r = sel.ExecuteReader();
+                if (r.Read())
+                {
+                    oldQty = Convert.ToDecimal(r.GetDouble(0));
+                    oldBuy = Convert.ToDecimal(r.GetDouble(1));
+                }
+            }
+
+            decimal totalQty = oldQty + newQty;
+            decimal avgBuy = totalQty > 0
+                ? Math.Round(((oldQty * oldBuy) + (newQty * newUnitBuyPrice)) / totalQty, 3)
+                : newUnitBuyPrice;
+
+            using var upd = new SqliteCommand("UPDATE Items SET Qty = $q, BuyPrice = $b WHERE Id = $id", conn);
+            upd.Parameters.AddWithValue("$q", (double)totalQty);
+            upd.Parameters.AddWithValue("$b", (double)avgBuy);
+            upd.Parameters.AddWithValue("$id", itemId);
+            upd.ExecuteNonQuery();
         }
 
         public static List<InvoiceRecord> GetRecentInvoices()
@@ -241,19 +389,6 @@ namespace Friends.Services
             cmd.Parameters.AddWithValue("$tot", (double)inv.Total);
             cmd.Parameters.AddWithValue("$p", (double)inv.Profit);
             cmd.ExecuteNonQuery();
-
-            try
-            {
-                using var alter = new SqliteCommand("ALTER TABLE Items ADD COLUMN WholesalePrice REAL NOT NULL DEFAULT 0;", conn);
-                alter.ExecuteNonQuery();
-            }
-            catch { }
-            try
-            {
-                using var alter2 = new SqliteCommand("ALTER TABLE Items ADD COLUMN Barcode TEXT NOT NULL DEFAULT '';", conn);
-                alter2.ExecuteNonQuery();
-            }
-            catch { }
         }
 
         public static List<CapitalEntry> GetCapitalEntries()
@@ -288,19 +423,6 @@ namespace Friends.Services
             cmd.Parameters.AddWithValue("$a", (double)entry.Amount);
             cmd.Parameters.AddWithValue("$t", entry.EntryType);
             cmd.ExecuteNonQuery();
-
-            try
-            {
-                using var alter = new SqliteCommand("ALTER TABLE Items ADD COLUMN WholesalePrice REAL NOT NULL DEFAULT 0;", conn);
-                alter.ExecuteNonQuery();
-            }
-            catch { }
-            try
-            {
-                using var alter2 = new SqliteCommand("ALTER TABLE Items ADD COLUMN Barcode TEXT NOT NULL DEFAULT '';", conn);
-                alter2.ExecuteNonQuery();
-            }
-            catch { }
         }
 
         public static List<FixedAsset> GetFixedAssets()
@@ -335,19 +457,6 @@ namespace Friends.Services
             cmd.Parameters.AddWithValue("$c", (double)asset.Cost);
             cmd.Parameters.AddWithValue("$r", (double)asset.AnnualRate);
             cmd.ExecuteNonQuery();
-
-            try
-            {
-                using var alter = new SqliteCommand("ALTER TABLE Items ADD COLUMN WholesalePrice REAL NOT NULL DEFAULT 0;", conn);
-                alter.ExecuteNonQuery();
-            }
-            catch { }
-            try
-            {
-                using var alter2 = new SqliteCommand("ALTER TABLE Items ADD COLUMN Barcode TEXT NOT NULL DEFAULT '';", conn);
-                alter2.ExecuteNonQuery();
-            }
-            catch { }
         }
 
         public static List<ExpenseEntry> GetExpenses()
@@ -382,48 +491,6 @@ namespace Friends.Services
             cmd.Parameters.AddWithValue("$c", exp.Category);
             cmd.Parameters.AddWithValue("$a", (double)exp.Amount);
             cmd.ExecuteNonQuery();
-
-            try
-            {
-                using var alter = new SqliteCommand("ALTER TABLE Items ADD COLUMN WholesalePrice REAL NOT NULL DEFAULT 0;", conn);
-                alter.ExecuteNonQuery();
-            }
-            catch { }
-            try
-            {
-                using var alter2 = new SqliteCommand("ALTER TABLE Items ADD COLUMN Barcode TEXT NOT NULL DEFAULT '';", conn);
-                alter2.ExecuteNonQuery();
-            }
-            catch { }
-        }
-
-        public static List<dynamic> GetAccounts()
-        {
-            var capital = GetCapitalEntries();
-            var assets = GetFixedAssets();
-            var invoices = GetRecentInvoices();
-            var expenses = GetExpenses();
-
-            decimal netCap = 0;
-            foreach (var c in capital)
-                netCap += c.EntryType.Contains("مسحوبات") ? -c.Amount : c.Amount;
-
-            decimal assetsVal = 0;
-            foreach (var a in assets) assetsVal += a.BookValue;
-
-            decimal salesTotal = 0;
-            foreach (var i in invoices) salesTotal += i.Total;
-
-            decimal expTotal = 0;
-            foreach (var e in expenses) expTotal += e.Amount;
-
-            return new List<dynamic>
-            {
-                new { Id = 1101, Name = "رأس المال الصافي / Net Capital", Type = "حقوق ملكية / Equity", Balance = netCap },
-                new { Id = 1201, Name = "الأصول الثابتة (بعد الإهلاك) / Fixed Assets", Type = "أصول / Assets", Balance = assetsVal },
-                new { Id = 4101, Name = "إجمالي المبيعات / Total Sales", Type = "إيرادات / Revenue", Balance = salesTotal },
-                new { Id = 5101, Name = "المصروفات / Expenses", Type = "مصروفات / Expenses", Balance = expTotal }
-            };
         }
 
         public static List<Supplier> GetSuppliers()
@@ -456,65 +523,6 @@ namespace Friends.Services
             cmd.Parameters.AddWithValue("$p", s.Phone);
             cmd.Parameters.AddWithValue("$b", (double)s.Balance);
             cmd.ExecuteNonQuery();
-
-            try
-            {
-                using var alter = new SqliteCommand("ALTER TABLE Items ADD COLUMN WholesalePrice REAL NOT NULL DEFAULT 0;", conn);
-                alter.ExecuteNonQuery();
-            }
-            catch { }
-            try
-            {
-                using var alter2 = new SqliteCommand("ALTER TABLE Items ADD COLUMN Barcode TEXT NOT NULL DEFAULT '';", conn);
-                alter2.ExecuteNonQuery();
-            }
-            catch { }
-        }
-
-        public static void DeductItemQty(int itemId, decimal qty)
-        {
-            using var conn = new SqliteConnection(ConnectionString);
-            conn.Open();
-            using var cmd = new SqliteCommand("UPDATE Items SET Qty = MAX(0, Qty - $q) WHERE Id = $id", conn);
-            cmd.Parameters.AddWithValue("$q", (double)qty);
-            cmd.Parameters.AddWithValue("$id", itemId);
-            cmd.ExecuteNonQuery();
-
-            try
-            {
-                using var alter = new SqliteCommand("ALTER TABLE Items ADD COLUMN WholesalePrice REAL NOT NULL DEFAULT 0;", conn);
-                alter.ExecuteNonQuery();
-            }
-            catch { }
-            try
-            {
-                using var alter2 = new SqliteCommand("ALTER TABLE Items ADD COLUMN Barcode TEXT NOT NULL DEFAULT '';", conn);
-                alter2.ExecuteNonQuery();
-            }
-            catch { }
-        }
-
-        public static void AddItemQty(int itemId, decimal qty)
-        {
-            using var conn = new SqliteConnection(ConnectionString);
-            conn.Open();
-            using var cmd = new SqliteCommand("UPDATE Items SET Qty = Qty + $q WHERE Id = $id", conn);
-            cmd.Parameters.AddWithValue("$q", (double)qty);
-            cmd.Parameters.AddWithValue("$id", itemId);
-            cmd.ExecuteNonQuery();
-
-            try
-            {
-                using var alter = new SqliteCommand("ALTER TABLE Items ADD COLUMN WholesalePrice REAL NOT NULL DEFAULT 0;", conn);
-                alter.ExecuteNonQuery();
-            }
-            catch { }
-            try
-            {
-                using var alter2 = new SqliteCommand("ALTER TABLE Items ADD COLUMN Barcode TEXT NOT NULL DEFAULT '';", conn);
-                alter2.ExecuteNonQuery();
-            }
-            catch { }
         }
 
         public static List<RepairTicket> GetRepairs()
@@ -555,19 +563,6 @@ namespace Friends.Services
             cmd.Parameters.AddWithValue("$cost", (double)t.Cost);
             cmd.Parameters.AddWithValue("$dt", t.Date.ToString("yyyy-MM-dd"));
             cmd.ExecuteNonQuery();
-
-            try
-            {
-                using var alter = new SqliteCommand("ALTER TABLE Items ADD COLUMN WholesalePrice REAL NOT NULL DEFAULT 0;", conn);
-                alter.ExecuteNonQuery();
-            }
-            catch { }
-            try
-            {
-                using var alter2 = new SqliteCommand("ALTER TABLE Items ADD COLUMN Barcode TEXT NOT NULL DEFAULT '';", conn);
-                alter2.ExecuteNonQuery();
-            }
-            catch { }
         }
 
         public static List<Partner> GetPartners()
@@ -600,19 +595,6 @@ namespace Friends.Services
             cmd.Parameters.AddWithValue("$s", (double)p.SharePercent);
             cmd.Parameters.AddWithValue("$c", (double)p.CapitalPaid);
             cmd.ExecuteNonQuery();
-
-            try
-            {
-                using var alter = new SqliteCommand("ALTER TABLE Items ADD COLUMN WholesalePrice REAL NOT NULL DEFAULT 0;", conn);
-                alter.ExecuteNonQuery();
-            }
-            catch { }
-            try
-            {
-                using var alter2 = new SqliteCommand("ALTER TABLE Items ADD COLUMN Barcode TEXT NOT NULL DEFAULT '';", conn);
-                alter2.ExecuteNonQuery();
-            }
-            catch { }
         }
 
         public static List<Customer> GetCustomers()
@@ -645,19 +627,6 @@ namespace Friends.Services
             cmd.Parameters.AddWithValue("$p", c.Phone);
             cmd.Parameters.AddWithValue("$b", (double)c.Balance);
             cmd.ExecuteNonQuery();
-
-            try
-            {
-                using var alter = new SqliteCommand("ALTER TABLE Items ADD COLUMN WholesalePrice REAL NOT NULL DEFAULT 0;", conn);
-                alter.ExecuteNonQuery();
-            }
-            catch { }
-            try
-            {
-                using var alter2 = new SqliteCommand("ALTER TABLE Items ADD COLUMN Barcode TEXT NOT NULL DEFAULT '';", conn);
-                alter2.ExecuteNonQuery();
-            }
-            catch { }
         }
 
         public static List<Employee> GetEmployees()
@@ -694,19 +663,6 @@ namespace Friends.Services
             cmd.Parameters.AddWithValue("$b", (double)e.Bonus);
             cmd.Parameters.AddWithValue("$d", (double)e.Deductions);
             cmd.ExecuteNonQuery();
-
-            try
-            {
-                using var alter = new SqliteCommand("ALTER TABLE Items ADD COLUMN WholesalePrice REAL NOT NULL DEFAULT 0;", conn);
-                alter.ExecuteNonQuery();
-            }
-            catch { }
-            try
-            {
-                using var alter2 = new SqliteCommand("ALTER TABLE Items ADD COLUMN Barcode TEXT NOT NULL DEFAULT '';", conn);
-                alter2.ExecuteNonQuery();
-            }
-            catch { }
         }
 
         public static List<ContractRecord> GetContracts()
@@ -743,19 +699,30 @@ namespace Friends.Services
             cmd.Parameters.AddWithValue("$p", (double)c.PaidAmount);
             cmd.Parameters.AddWithValue("$dt", c.NextDueDate.ToString("yyyy-MM-dd"));
             cmd.ExecuteNonQuery();
+        }
 
-            try
+        public static List<dynamic> GetAccounts()
+        {
+            var capital = GetCapitalEntries();
+            var partners = GetPartners();
+            var assets = GetFixedAssets();
+            var invoices = GetRecentInvoices();
+            var repairs = GetRepairs();
+            var expenses = GetExpenses();
+
+            decimal netCap = partners.Sum(p => p.CapitalPaid)
+                + capital.Sum(c => c.EntryType.Contains("مسحوبات") ? -c.Amount : c.Amount);
+            decimal assetsVal = assets.Sum(a => a.BookValue);
+            decimal salesTotal = invoices.Sum(i => i.Total) + repairs.Sum(r => r.Cost);
+            decimal expTotal = expenses.Sum(e => e.Amount);
+
+            return new List<dynamic>
             {
-                using var alter = new SqliteCommand("ALTER TABLE Items ADD COLUMN WholesalePrice REAL NOT NULL DEFAULT 0;", conn);
-                alter.ExecuteNonQuery();
-            }
-            catch { }
-            try
-            {
-                using var alter2 = new SqliteCommand("ALTER TABLE Items ADD COLUMN Barcode TEXT NOT NULL DEFAULT '';", conn);
-                alter2.ExecuteNonQuery();
-            }
-            catch { }
+                new { Id = 1101, Name = "رأس المال والشركاء / Net Capital", Type = "حقوق ملكية / Equity", Balance = netCap },
+                new { Id = 1201, Name = "الأصول الثابتة (بعد الإهلاك) / Fixed Assets", Type = "أصول / Assets", Balance = assetsVal },
+                new { Id = 4101, Name = "إجمالي المبيعات والصيانة / Total Revenue", Type = "إيرادات / Revenue", Balance = salesTotal },
+                new { Id = 5101, Name = "المصروفات / Expenses", Type = "مصروفات / Expenses", Balance = expTotal }
+            };
         }
 
         public static void DeleteById(string tableName, int id)
@@ -764,22 +731,6 @@ namespace Friends.Services
             conn.Open();
             using var cmd = new SqliteCommand($"DELETE FROM {tableName} WHERE Id = $id", conn);
             cmd.Parameters.AddWithValue("$id", id);
-            cmd.ExecuteNonQuery();
-        }
-
-        public static void UpdateInventoryItem(InventoryItem item)
-        {
-            using var conn = new SqliteConnection(ConnectionString);
-            conn.Open();
-            using var cmd = new SqliteCommand(
-                "UPDATE Items SET Name = $n, Category = $c, BuyPrice = $b, SellPrice = $s, WholesalePrice = $w, Qty = $q WHERE Id = $id", conn);
-            cmd.Parameters.AddWithValue("$n", item.Name);
-            cmd.Parameters.AddWithValue("$c", item.Category);
-            cmd.Parameters.AddWithValue("$b", (double)item.BuyPrice);
-            cmd.Parameters.AddWithValue("$s", (double)item.Price);
-            cmd.Parameters.AddWithValue("$w", (double)item.WholesalePrice);
-            cmd.Parameters.AddWithValue("$q", (double)item.Qty);
-            cmd.Parameters.AddWithValue("$id", item.Id);
             cmd.ExecuteNonQuery();
         }
 

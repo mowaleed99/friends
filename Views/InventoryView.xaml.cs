@@ -29,7 +29,9 @@ namespace Friends.Views
             var q = TxtSearch.Text.Trim().ToLowerInvariant();
             GridInventory.ItemsSource = string.IsNullOrEmpty(q)
                 ? _allItems
-                : _allItems.Where(i => i.Name.ToLowerInvariant().Contains(q) || i.Category.ToLowerInvariant().Contains(q)).ToList();
+                : _allItems.Where(i => i.Name.ToLowerInvariant().Contains(q)
+                    || i.Category.ToLowerInvariant().Contains(q)
+                    || i.Barcode.ToLowerInvariant().Contains(q)).ToList();
         }
 
         private void BtnGenBarcode_Click(object sender, RoutedEventArgs e)
@@ -52,6 +54,7 @@ namespace Friends.Views
             DatabaseService.AddInventoryItem(new InventoryItem
             {
                 Name = TxtName.Text.Trim(),
+                Barcode = TxtBarcode.Text.Trim(),
                 Category = string.IsNullOrWhiteSpace(TxtCat.Text) ? "عام" : TxtCat.Text.Trim(),
                 BuyPrice = buy,
                 Price = sell,
@@ -60,6 +63,7 @@ namespace Friends.Views
             });
 
             TxtName.Clear();
+            TxtBarcode.Clear();
             TxtBuy.Clear();
             TxtSell.Clear();
             TxtWholesale.Text = "0";

@@ -11,6 +11,7 @@ namespace Friends.Views
         public ExpensesView()
         {
             InitializeComponent();
+            DpDate.SelectedDate = DateTime.Today;
             LoadData();
         }
 
@@ -28,7 +29,7 @@ namespace Friends.Views
             {
                 Description = TxtDesc.Text.Trim(),
                 Category = string.IsNullOrWhiteSpace(TxtCategory.Text) ? "تشغيل" : TxtCategory.Text.Trim(),
-                Date = DateTime.Today,
+                Date = DpDate.SelectedDate ?? DateTime.Today,
                 Amount = amount
             });
 

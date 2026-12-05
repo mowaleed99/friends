@@ -134,4 +134,14 @@ namespace Friends.Models
         public decimal Remaining => TotalAmount - PaidAmount;
         public DateTime NextDueDate { get; set; }
     }
+
+    public class StockBatch
+    {
+        public int Id { get; set; }
+        public int ItemId { get; set; }
+        public int BatchNumber { get; set; }
+        public decimal QtyRemaining { get; set; }
+        public decimal BuyPrice { get; set; }
+        public DateTime Date { get; set; }
+    }
 }

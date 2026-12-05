@@ -53,9 +53,15 @@ namespace Friends.Views
                 return;
             }
 
-            DatabaseService.AddItemQty(item.Id, qty);
+            int batchNo = int.TryParse(TxtBatchNumber.Text, out int bn) && bn > 0 ? bn : 1;
+            decimal buyPrice = decimal.TryParse(TxtNewBuyPrice.Text, out decimal np) && np > 0 ? np : item.BuyPrice;
+
+            DatabaseService.AddStockBatch(item.Id, batchNo, qty, buyPrice, System.DateTime.Today);
+            TxtNewBuyPrice.Clear();
             TxtBuyQty.Text = "1";
-            MessageBox.Show($"تم تزويد المخزن بـ {qty} من ({item.Name}) بنجاح!", "Friends", MessageBoxButton.OK, MessageBoxImage.Information);
+            TxtBatchNumber.Text = (batchNo + 1).ToString();
+            LoadData();
+            MessageBox.Show($"تم تسجيل دفعة رقم ({batchNo}) بكمية {qty} وسعر {buyPrice:N3} ر.ع. لصنف ({item.Name}) بنظام FIFO!", "Friends", MessageBoxButton.OK, MessageBoxImage.Information);
         }
 
         private void BtnReturnPurchase_Click(object sender, RoutedEventArgs e)
